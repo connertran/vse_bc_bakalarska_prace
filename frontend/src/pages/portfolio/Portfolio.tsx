@@ -62,6 +62,16 @@ function Portfolio() {
     };
   }, [userId]);
 
+  // refresh the course list after a course is added
+  async function reloadCourses() {
+    try {
+      const courses = await API.getUserCourses(userId);
+      setData((prev) => (prev ? { ...prev, courses } : prev));
+    } catch (err) {
+      setError(Array.isArray(err) ? err.join(", ") : "Request failed");
+    }
+  }
+
   if (error) return <p className="portfolio">{error}</p>;
   if (!data) return <p className="portfolio">Loading...</p>;
 
@@ -76,7 +86,9 @@ function Portfolio() {
       <PortfolioAbout bio={data.user.bio} />
       <PortfolioCourses
         courses={data.courses}
+        userId={data.user.id}
         isOwnProfile={data.user.id === currentUserId}
+        onCoursesChanged={reloadCourses}
       />
     </main>
   );

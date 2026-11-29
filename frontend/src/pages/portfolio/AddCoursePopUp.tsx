@@ -1,10 +1,15 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import API from "../../API/api";
 import type { CourseSearchBy, CourseSearchResult } from "../../API/types";
+import ToggleSwitch from "../../components/ToggleSwitch";
+import AddCourseForm from "./AddCourseForm";
 import "./AddCoursePopUp.css";
 
 type AddCoursePopUpProps = {
+  userId: number;
+  ownedCourseIds: number[];
   onClose: () => void;
+  onAdded: () => void;
 };
 
 // defualt delay for autocomplete search deboucing
@@ -16,8 +21,16 @@ type SearchResponse = {
   error: string | null;
 };
 
-function AddCoursePopUp({ onClose }: AddCoursePopUpProps) {
+function AddCoursePopUp({
+  userId,
+  ownedCourseIds,
+  onClose,
+  onAdded,
+}: AddCoursePopUpProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
+
+  const [selectedCourse, setSelectedCourse] =
+    useState<CourseSearchResult | null>(null);
 
   const [inputValue, setInputValue] = useState(""); // search bar value
   const [searchText, setSearchText] = useState(""); // value sent to the backend
@@ -79,63 +92,94 @@ function AddCoursePopUp({ onClose }: AddCoursePopUpProps) {
       onClick={(e) => e.target === dialogRef.current && onClose()}
     >
       <div className="add-course-popup-header">
-        <h3>Add a course</h3>
+        {/* back arrow to go back to the list */}
+        {selectedCourse && (
+          <button
+            type="button"
+            onClick={() => setSelectedCourse(null)}
+            aria-label="Go back to the course list"
+          >
+            &larr;
+          </button>
+        )}
+        <h3>{selectedCourse ? "Course details" : "Add a course"}</h3>
         <button type="button" onClick={onClose} aria-label="Close">
           X
         </button>
       </div>
 
-      <form className="add-course-search" onSubmit={handleSubmit}>
-        <div className="add-course-search-bar">
-          <input
-            type="search"
-            value={inputValue}
-            onChange={(e) => setInputValue(e.target.value)}
-            placeholder={
-              searchBy === "code"
-                ? "Search by course code"
-                : "Search by course name"
-            }
-            aria-label="Search courses"
-            maxLength={155}
-            autoFocus
-          />
-          <button type="submit">Search</button>
-        </div>
+      {/* the form page of the selected course */}
+      {selectedCourse ? (
+        <AddCourseForm
+          userId={userId}
+          course={selectedCourse}
+          onAdded={onAdded}
+        />
+      ) : (
+        <>
+          <form className="add-course-search" onSubmit={handleSubmit}>
+            <div className="add-course-search-bar">
+              <input
+                type="search"
+                value={inputValue}
+                onChange={(e) => setInputValue(e.target.value)}
+                placeholder={
+                  searchBy === "code"
+                    ? "Search by course code"
+                    : "Search by course name"
+                }
+                aria-label="Search courses"
+                maxLength={155}
+                autoFocus
+              />
+              <button type="submit">Search</button>
+            </div>
 
-        {/* toggle switch: off: search by code, on: search by name */}
-        <label className="add-course-switch">
-          <span className={searchBy === "code" ? "is-active" : ""}>Code</span>
-          <input
-            type="checkbox"
-            role="switch"
-            checked={searchBy === "name"}
-            onChange={(e) => setSearchBy(e.target.checked ? "name" : "code")}
-          />
-          <span className="add-course-switch-track" aria-hidden="true" />
-          <span className={searchBy === "name" ? "is-active" : ""}>Name</span>
-        </label>
-      </form>
+            {/* toggle switch: off: search by code, on: search by name */}
+            <ToggleSwitch
+              leftLabel="Code"
+              rightLabel="Name"
+              isOn={searchBy === "name"}
+              onChange={(isOn) => setSearchBy(isOn ? "name" : "code")}
+            />
+          </form>
 
-      <div className="add-course-results" aria-live="polite">
-        {response?.error && <p role="alert">{response.error}</p>}
-        {isLoading && <p>Loading...</p>}
-        {!isLoading && !response?.error && response?.courses.length === 0 && (
-          <p>No courses found.</p>
-        )}
+          <div className="add-course-results" aria-live="polite">
+            {response?.error && <p role="alert">{response.error}</p>}
+            {isLoading && <p>Loading...</p>}
+            {!isLoading &&
+              !response?.error &&
+              response?.courses.length === 0 && <p>No courses found.</p>}
 
-        <ul className="add-course-list">
-          {response?.courses.map((course) => (
-            <li key={course.id} className="add-course-item">
-              <strong>{course.name}</strong>
-              <span>
-                {course.course_code}
-                {course.description && ` - ${course.description}`}
-              </span>
-            </li>
-          ))}
-        </ul>
-      </div>
+            <ul className="add-course-list">
+              {response?.courses.map((course) => {
+                // dont let the user select owned courses
+                const isOwned = ownedCourseIds.some(
+                  (id) => Number(id) === Number(course.id),
+                );
+                return (
+                  <li key={course.id}>
+                    {/* {clicking a course opens the form} */}
+                    <button
+                      type="button"
+                      className="add-course-item"
+                      onClick={() => setSelectedCourse(course)}
+                      disabled={isOwned}
+                    >
+                      <strong>{course.name}</strong>
+                      <span>
+                        {course.course_code}
+                        {course.description && ` - ${course.description}`}
+                        {isOwned && " (already in your portfolio)"}
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        </>
+      )}
     </dialog>
   );
 }

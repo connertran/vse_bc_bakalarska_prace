@@ -78,6 +78,7 @@ class Course {
               c.course_code,
               c.name,
               c.syllabus_URL,
+              c.is_active,
               uc.course_status,
               uc.confidence_in_explaining,
               uc.fav_topics,
@@ -200,6 +201,51 @@ class Course {
       [data.code, data.name, data.semester, data.url, faculty.id, id],
     );
     return result.rows[0];
+  }
+
+  /** Toggle the notification setting of a course.
+   */
+  static async updateNotification(
+    userId: number,
+    courseId: number,
+    isEnabled: boolean,
+  ) {
+    const result = await db.query(
+      `UPDATE user_course
+       SET notification_enabled = $3
+       WHERE user_ID = $1 AND course_ID = $2
+       RETURNING user_ID AS user_id,
+                 course_ID AS course_id,
+                 notification_enabled`,
+      [userId, courseId, isEnabled],
+    );
+    const userCourse = result.rows[0];
+
+    if (!userCourse)
+      throw new NotFoundError(
+        `User ${userId} does not have course ${courseId}`,
+      );
+
+    return userCourse;
+  }
+
+  /** let the user delete a course from their portfolio, not the course itself (see method `static async delete`)
+   */
+  static async removeCourseFromUser(userId: number, courseId: number) {
+    const result = await db.query(
+      `DELETE FROM user_course
+         WHERE user_ID = $1 AND course_ID = $2
+         RETURNING user_ID AS user_id, course_ID AS course_id`,
+      [userId, courseId],
+    );
+    const userCourse = result.rows[0];
+
+    if (!userCourse)
+      throw new NotFoundError(
+        `User ${userId} does not have course ${courseId}`,
+      );
+
+    return userCourse;
   }
 
   static async delete(id: number) {

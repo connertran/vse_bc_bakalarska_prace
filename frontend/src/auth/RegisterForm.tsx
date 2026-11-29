@@ -2,6 +2,7 @@ import { useState, type ChangeEvent, type FormEvent } from "react";
 import { useNavigate } from "react-router";
 import register from "./register";
 import PasswordFields from "./PasswordFields";
+import "./RegisterForm.css";
 
 function RegisterForm() {
   const navigate = useNavigate();
@@ -42,9 +43,9 @@ function RegisterForm() {
   }
 
   return (
-    <>
+    <main className="register">
       <h1>Register</h1>
-      <form onSubmit={handleSubmit}>
+      <form className="register-form" onSubmit={handleSubmit}>
         {errors.map((message) => (
           <p key={message} role="alert">
             {message}
@@ -119,7 +120,7 @@ function RegisterForm() {
 
         <button type="submit">Register</button>
       </form>
-    </>
+    </main>
   );
 }
 

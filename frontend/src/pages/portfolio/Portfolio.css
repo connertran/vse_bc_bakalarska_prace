@@ -110,6 +110,12 @@
   gap: 12px;
 }
 
+.portfolio-course-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
 .portfolio-course-card p {
   margin: 0;
 }
@@ -118,6 +124,10 @@
   align-self: flex-end;
   border: 1px solid currentColor;
   padding: 2px 12px;
+}
+
+.portfolio-course-view {
+  align-self: flex-end;
 }
 
 .portfolio-courses-more {

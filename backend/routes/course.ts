@@ -6,6 +6,7 @@ import Course from "../models/course";
 import User from "../models/user";
 import courseDataSchema from "../schemas/course/courseData.json";
 import userCourseDataSchema from "../schemas/course/userCourseData.json";
+import userCourseNotificationSchema from "../schemas/course/userCourseNotification.json";
 import jsonschema, { type ValidationError } from "jsonschema";
 import { ensureAdmin } from "../middleware/auth";
 import { parseId, parseSearchText } from "./helperFunctions";
@@ -66,15 +67,25 @@ router.get("/search/name", ensureLoggedIn, async function (req, res, next) {
  *                                        confidence_in_explaining, fav_topics, notification_enabled}, ...]}
  *
  *
+ * notification_enabled: only admin and the user themselves can edit or see it.
+ *
  * Authorization required: logged in
  *
  */
 router.get("/user/:id", ensureLoggedIn, async function (req, res, next) {
   try {
-    const courses = await Course.findAllByUserId(
-      parseId(req.params.id, "User id"),
+    const userId = parseId(req.params.id, "User id");
+    const courses = await Course.findAllByUserId(userId);
+
+    const isSelf = Number(res.locals.user.id) === userId;
+    if (isSelf || res.locals.user.isAdmin) return res.json({ courses });
+
+    // remove notification_enabled from the returned json
+    // if the user does not own the account
+    const publicCourses = courses.map(
+      ({ notification_enabled, ...course }) => course,
     );
-    return res.json({ courses });
+    return res.json({ courses: publicCourses });
   } catch (e) {
     return next(e);
   }
@@ -112,6 +123,79 @@ router.post("/user", ensureLoggedIn, async function (req, res, next) {
     return next(e);
   }
 });
+
+/** PATCH /courses/user/:userId/:courseId/notification { notification_enabled }
+ *   => {userCourse: {user_id, course_id, notification_enabled}}
+ *
+ * Toogle the notification setting of a course.
+ *
+ * Authorization required: the user themselves or admin
+ *
+ */
+router.patch(
+  "/user/:userId/:courseId/notification",
+  ensureLoggedIn,
+  async function (req, res, next) {
+    try {
+      const validator = jsonschema.validate(
+        req.body,
+        userCourseNotificationSchema,
+      );
+      if (!validator.valid) {
+        const errs = validator.errors
+          .map((e: ValidationError) => e.message)
+          .join(", ");
+        throw new BadRequestError(errs);
+      }
+
+      const userId = parseId(req.params.userId, "User id");
+      const courseId = parseId(req.params.courseId, "Course id");
+
+      const user = await User.findById(userId);
+      const isSelf = user.email === res.locals.user.email;
+      if (!isSelf && !res.locals.user.isAdmin)
+        throw new ForbiddenError("You can only change your own courses");
+
+      const userCourse = await Course.updateNotification(
+        userId,
+        courseId,
+        req.body.notification_enabled,
+      );
+      return res.json({ userCourse });
+    } catch (e) {
+      return next(e);
+    }
+  },
+);
+
+/** DELETE /courses/user/:userId/:courseId => {deleted: {user_id, course_id}}
+ *
+ * Delete a course from a user's portfolio.
+ *
+ * Authorization required: the user themselves or admin
+ *
+ */
+router.delete(
+  "/user/:userId/:courseId",
+  ensureLoggedIn,
+  async function (req, res, next) {
+    try {
+      const userId = parseId(req.params.userId, "User id");
+      const courseId = parseId(req.params.courseId, "Course id");
+
+      // user can only remove courses from their OWN account
+      const user = await User.findById(userId);
+      const isSelf = user.email === res.locals.user.email;
+      if (!isSelf && !res.locals.user.isAdmin)
+        throw new ForbiddenError("You can only change your own courses");
+
+      const deleted = await Course.removeCourseFromUser(userId, courseId);
+      return res.json({ deleted });
+    } catch (e) {
+      return next(e);
+    }
+  },
+);
 
 /** GET /courses/:id => {course: {id, course_code, name, description, syllabus_URL, is_active, faculty_ID}}
  *

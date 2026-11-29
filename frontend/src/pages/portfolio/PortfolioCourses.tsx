@@ -1,19 +1,33 @@
 import { useState } from "react";
 import type { UserCourse } from "../../API/types";
 import AddCoursePopUp from "./AddCoursePopUp";
+import Course from "./Course";
 
 type PortfolioCoursesProps = {
   courses: UserCourse[];
+  userId: number;
   isOwnProfile: boolean;
+  onCoursesChanged: () => void; // a course was added or deleted => parent refreshed the list of courses
 };
 
 // default # of courses visible
 // if user wants to see more, press "Show more"
 const COURSES_PREVIEW_COUNT = 4;
 
-function PortfolioCourses({ courses, isOwnProfile }: PortfolioCoursesProps) {
+function PortfolioCourses({
+  courses,
+  userId,
+  isOwnProfile,
+  onCoursesChanged,
+}: PortfolioCoursesProps) {
   const [isExpanded, setIsExpanded] = useState(false);
   const [isPopUpOpen, setIsPopUpOpen] = useState(false);
+
+  // close the pop up after adding a course
+  function handleAdded() {
+    setIsPopUpOpen(false);
+    onCoursesChanged();
+  }
 
   const visibleCourses = isExpanded
     ? courses
@@ -36,14 +50,14 @@ function PortfolioCourses({ courses, isOwnProfile }: PortfolioCoursesProps) {
 
       <div className="portfolio-courses-list">
         {visibleCourses.map((course) => (
-          <article key={course.id} className="portfolio-course-card">
-            <p>
-              {course.name} ({course.course_code})
-            </p>
-            <span className="portfolio-course-status">
-              {course.course_status}
-            </span>
-          </article>
+          <Course
+            key={course.id}
+            course={course}
+            userId={userId}
+            isOwnProfile={isOwnProfile}
+            onDeleted={onCoursesChanged}
+            onNotificationChanged={onCoursesChanged}
+          />
         ))}
       </div>
 
@@ -57,7 +71,14 @@ function PortfolioCourses({ courses, isOwnProfile }: PortfolioCoursesProps) {
         </button>
       )}
 
-      {isPopUpOpen && <AddCoursePopUp onClose={() => setIsPopUpOpen(false)} />}
+      {isPopUpOpen && (
+        <AddCoursePopUp
+          userId={userId}
+          ownedCourseIds={courses.map((course) => course.id)}
+          onClose={() => setIsPopUpOpen(false)}
+          onAdded={handleAdded}
+        />
+      )}
     </section>
   );
 }

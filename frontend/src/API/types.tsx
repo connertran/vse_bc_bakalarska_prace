@@ -58,10 +58,11 @@ type UserCourse = {
   course_code: string;
   name: string;
   syllabus_url: string;
+  is_active: boolean;
   course_status: string;
   confidence_in_explaining: number;
   fav_topics: string | null;
-  notification_enabled: boolean;
+  notification_enabled?: boolean; // only show to admin or the user themselves
 };
 
 type CourseSearchResult = {
@@ -76,7 +77,17 @@ type CourseSearchResult = {
 
 type CourseSearchBy = "code" | "name";
 
+type UserCourseInsertData = {
+  user_id: number;
+  course_id: number;
+  course_status: string;
+  confidence_in_explaining: number;
+  fav_topics?: string;
+  notification_enabled: boolean;
+};
+
 export type {
+  UserCourseInsertData,
   CourseSearchResult,
   CourseSearchBy,
   UserCourse,

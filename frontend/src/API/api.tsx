@@ -9,6 +9,7 @@ import type {
   UserCourse,
   CourseSearchResult,
   CourseSearchBy,
+  UserCourseInsertData,
 } from "./types";
 import { getTokenFromLocalStorage } from "../auth/localStorage";
 
@@ -81,6 +82,36 @@ class API {
   static async getUserCourses(id: number): Promise<UserCourse[]> {
     let res = await this.request(`courses/user/${id}`);
     return res.courses;
+  }
+
+  // Add a course to user's portfolio
+  static async addCourseToUser(data: UserCourseInsertData) {
+    let res = await this.request(`courses/user`, data, "post");
+    return res.userCourse;
+  }
+
+  // toggle the notification
+  static async updateCourseNotification(
+    userId: number,
+    courseId: number,
+    isEnabled: boolean,
+  ) {
+    let res = await this.request(
+      `courses/user/${userId}/${courseId}/notification`,
+      { notification_enabled: isEnabled },
+      "patch",
+    );
+    return res.userCourse;
+  }
+
+  // Remove a course from a user's portfolio
+  static async deleteUserCourse(userId: number, courseId: number) {
+    let res = await this.request(
+      `courses/user/${userId}/${courseId}`,
+      {},
+      "delete",
+    );
+    return res.deleted;
   }
 
   // search courses by course code or by name

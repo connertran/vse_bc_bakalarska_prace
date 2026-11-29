@@ -40,55 +40,6 @@
   min-width: 0;
 }
 
-/* toggle switch (code <-> name) */
-.add-course-switch {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  cursor: pointer;
-  width: fit-content;
-}
-
-.add-course-switch input {
-  position: absolute;
-  opacity: 0;
-  width: 1px;
-  height: 1px;
-}
-
-.add-course-switch-track {
-  position: relative;
-  width: 44px;
-  height: 24px;
-  border: 1px solid currentColor;
-  border-radius: 12px;
-}
-
-.add-course-switch-track::after {
-  content: "";
-  position: absolute;
-  top: 2px;
-  left: 2px;
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  background: currentColor;
-  transition: transform 0.2s;
-}
-
-.add-course-switch input:checked + .add-course-switch-track::after {
-  transform: translateX(20px);
-}
-
-.add-course-switch input:focus-visible + .add-course-switch-track {
-  outline: 2px solid currentColor;
-  outline-offset: 2px;
-}
-
-.add-course-switch .is-active {
-  font-weight: 700;
-}
-
 /* course list */
 .add-course-results {
   margin-top: 16px;
@@ -108,7 +59,39 @@
 .add-course-item {
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
   gap: 2px;
+  width: 100%;
   border: 1px solid currentColor;
   padding: 8px 12px;
+  text-align: left;
+}
+
+button.add-course-item {
+  cursor: pointer;
+}
+
+button.add-course-item:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+/* form page */
+.add-course-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.add-course-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.add-course-form .add-course-form-checkbox {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
 }
