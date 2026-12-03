@@ -19,7 +19,82 @@ type userRegisterData = {
   year_of_study: number;
 };
 
+// users with # of completed help requests (as provider) and average rating
+const RANKED_USERS_SELECT = `SELECT u.id, u.name, u.profile_pic, u.bio, u.year_of_study, u.university_ID, u.hourly_rate,
+            (SELECT COUNT(*)::int
+             FROM session_participant sp
+             JOIN session_event se ON se.id = sp.session_event_ID
+             WHERE sp.user_ID = u.id
+               AND sp.role = 'provider'
+               AND se.status = 'completed') AS completed_help_requests,
+            (SELECT AVG(overall_rating)::float8
+             FROM review
+             WHERE reviewee_ID = u.id) AS average_rating
+     FROM "user" u`;
+
+// RANKING RULES: # of completed help requests (desc), then average rating (desc)
+const RANKED_USERS_ORDER = `ORDER BY completed_help_requests DESC, average_rating DESC NULLS LAST`;
+
+// tables join to get users with the course in their user_course
+// order by # of completed help requests (desc), then average rating (desc)
+async function findUsersByCourseMatch(
+  courseMatchSQL: string,
+  pattern: string,
+  limit: number,
+) {
+  const result = await db.query(
+    `${RANKED_USERS_SELECT}
+     WHERE u.id IN (
+       SELECT uc.user_ID
+       FROM user_course uc
+       JOIN course c ON c.id = uc.course_ID
+       WHERE c.is_active = TRUE AND ${courseMatchSQL}
+     )
+     ${RANKED_USERS_ORDER}
+     LIMIT $2`,
+    [pattern, limit],
+  );
+  return result.rows;
+}
+
 class User {
+  /** return first 50 users (no course searched) **/
+  // ranked by # of completed help requests (desc), then average rating (desc)
+  static async findRecommended(limit = 50) {
+    const result = await db.query(
+      `${RANKED_USERS_SELECT}
+       ${RANKED_USERS_ORDER}
+       LIMIT $1`,
+      [limit],
+    );
+    return result.rows;
+  }
+
+  /** return first 50 users**/
+  // search by course code
+  static async findByCourseCode(code: string, limit = 50) {
+    // "4IT 101" => "4IT101"
+    const codeWithoutSpaces = code.replace(/\s+/g, "");
+    const pattern = `%${codeWithoutSpaces}%`;
+    return findUsersByCourseMatch(
+      `REPLACE(c.course_code, ' ', '') ILIKE $1`,
+      pattern,
+      limit,
+    );
+  }
+
+  /** return first 50 users**/
+  // search by course name
+  static async findByCourseName(name: string, limit = 50) {
+    const nameWithoutSpaces = name.replace(/\s+/g, "");
+    const pattern = `%${nameWithoutSpaces}%`;
+    return findUsersByCourseMatch(
+      `REGEXP_REPLACE(c.name, '\\s+', ' ', 'g') ILIKE $1`,
+      pattern,
+      limit,
+    );
+  }
+
   static async checkDuplicateEmail(email: string, alt_email: string) {
     const duplicateCheck = await db.query(
       `SELECT id

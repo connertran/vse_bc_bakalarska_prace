@@ -1,4 +1,4 @@
-import LoggedInStatusRedirection from "../auth/LoggedInStatusRedirection";
+import LoggedInStatusRedirection from "../../auth/LoggedInStatusRedirection";
 
 function Home() {
   return (
