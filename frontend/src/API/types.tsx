@@ -77,6 +77,23 @@ type CourseSearchResult = {
 
 type CourseSearchBy = "code" | "name";
 
+// GET /users/recommended, /users/course/code, /users/course/name
+type HelperUser = {
+  id: number;
+  name: string;
+  profile_pic: string;
+  bio: string | null;
+  year_of_study: number | null;
+  university_id: number | null;
+  hourly_rate: number | null;
+  email_verified: boolean;
+  university_name: string | null;
+  study_program: string | null;
+  course_codes: string[];
+  completed_help_requests: number;
+  average_rating: number | null;
+};
+
 type UserCourseInsertData = {
   user_id: number;
   course_id: number;
@@ -87,6 +104,7 @@ type UserCourseInsertData = {
 };
 
 export type {
+  HelperUser,
   UserCourseInsertData,
   CourseSearchResult,
   CourseSearchBy,

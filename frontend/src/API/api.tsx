@@ -10,6 +10,7 @@ import type {
   CourseSearchResult,
   CourseSearchBy,
   UserCourseInsertData,
+  HelperUser,
 } from "./types";
 import { getTokenFromLocalStorage } from "../auth/localStorage";
 
@@ -121,6 +122,21 @@ class API {
   ): Promise<CourseSearchResult[]> {
     let res = await this.request(`courses/search/${by}`, { q });
     return res.courses;
+  }
+
+  // returns first 50 recommended users (default)
+  static async getRecommendedUsers(): Promise<HelperUser[]> {
+    let res = await this.request(`users/recommended`);
+    return res.users;
+  }
+
+  // returns first 50 users having (by course code or name)
+  static async searchUsersByCourse(
+    q: string,
+    by: CourseSearchBy,
+  ): Promise<HelperUser[]> {
+    let res = await this.request(`users/course/${by}`, { q });
+    return res.users;
   }
 }
 export default API;

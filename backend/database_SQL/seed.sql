@@ -23,7 +23,7 @@ WHERE university.name = 'VSE'
 
 
 INSERT INTO field_of_study (name, faculty_ID)
-SELECT 'Aplikovaná informatika', faculty.ID
+SELECT 'Applied Informatics', faculty.ID
 FROM faculty
 JOIN university ON university.ID = faculty.university_ID
 WHERE faculty.name = 'FIS'
@@ -31,6 +31,6 @@ WHERE faculty.name = 'FIS'
   AND NOT EXISTS (
     SELECT 1
     FROM field_of_study
-    WHERE field_of_study.name = 'Aplikovaná informatika'
+    WHERE field_of_study.name = 'Applied Informatics'
       AND field_of_study.faculty_ID = faculty.ID
   );

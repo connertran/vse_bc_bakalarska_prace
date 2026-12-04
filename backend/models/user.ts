@@ -19,18 +19,52 @@ type userRegisterData = {
   year_of_study: number;
 };
 
-// users with # of completed help requests (as provider) and average rating
-const RANKED_USERS_SELECT = `SELECT u.id, u.name, u.profile_pic, u.bio, u.year_of_study, u.university_ID, u.hourly_rate,
-            (SELECT COUNT(*)::int
-             FROM session_participant sp
-             JOIN session_event se ON se.id = sp.session_event_ID
-             WHERE sp.user_ID = u.id
-               AND sp.role = 'provider'
-               AND se.status = 'completed') AS completed_help_requests,
-            (SELECT AVG(overall_rating)::float8
-             FROM review
-             WHERE reviewee_ID = u.id) AS average_rating
-     FROM "user" u`;
+// u alias for the user table
+const USER_COLUMNS_SQL = `u.id, u.name, u.profile_pic, u.bio, u.year_of_study,
+  u.university_ID, u.hourly_rate, u.email_verified`;
+
+const UNIVERSITY_NAME_SQL = `(SELECT name FROM university WHERE id = u.university_ID) AS university_name`;
+
+const STUDY_PROGRAM_SQL = `(
+  SELECT fos.name
+  FROM user_field_of_study ufs
+  JOIN field_of_study fos ON fos.id = ufs.field_of_study_ID
+  WHERE ufs.user_ID = u.id
+  ORDER BY fos.name
+  LIMIT 1
+) AS study_program`;
+
+const COURSE_CODES_SQL = `ARRAY(
+  SELECT c.course_code
+  FROM user_course uc
+  JOIN course c ON c.id = uc.course_ID
+  WHERE uc.user_ID = u.id AND c.is_active = TRUE
+  ORDER BY uc.confidence_in_explaining DESC, c.course_code
+  LIMIT 3
+) AS course_codes`;
+
+const COMPLETED_HELP_REQUESTS_SQL = `(
+  SELECT COUNT(*)::int
+  FROM session_participant sp
+  JOIN session_event se ON se.id = sp.session_event_ID
+  WHERE sp.user_ID = u.id
+    AND sp.role = 'provider'
+    AND se.status = 'completed'
+) AS completed_help_requests`;
+
+const AVERAGE_RATING_SQL = `(
+  SELECT AVG(overall_rating)::float8
+  FROM review
+  WHERE reviewee_ID = u.id
+) AS average_rating`;
+
+const RANKED_USERS_SELECT = `SELECT ${USER_COLUMNS_SQL},
+  ${UNIVERSITY_NAME_SQL},
+  ${STUDY_PROGRAM_SQL},
+  ${COURSE_CODES_SQL},
+  ${COMPLETED_HELP_REQUESTS_SQL},
+  ${AVERAGE_RATING_SQL}
+FROM "user" u`;
 
 // RANKING RULES: # of completed help requests (desc), then average rating (desc)
 const RANKED_USERS_ORDER = `ORDER BY completed_help_requests DESC, average_rating DESC NULLS LAST`;

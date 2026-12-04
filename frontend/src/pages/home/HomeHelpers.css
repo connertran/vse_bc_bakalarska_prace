@@ -1,0 +1,74 @@
+.home-helpers {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+.home-helpers-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.home-helper-card {
+  width: 240px;
+  height: 320px;
+  box-sizing: border-box;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+}
+
+.home-helper-card > * {
+  margin: 0;
+}
+
+.home-helper-avatar {
+  border-radius: 50%;
+}
+
+.home-helper-verified {
+  color: green;
+}
+
+.home-helper-school span {
+  display: block;
+}
+
+.home-helper-courses {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.home-helper-courses li {
+  padding: 2px 8px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+}
+
+.home-helper-stats span {
+  display: block;
+}
+
+.home-helper-link {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  margin-top: auto;
+  padding: 8px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+}

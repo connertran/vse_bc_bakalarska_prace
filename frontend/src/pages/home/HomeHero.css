@@ -1,0 +1,30 @@
+.home-hero {
+  max-width: 960px;
+  margin: 24px auto;
+  padding: 24px;
+  text-align: center;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+}
+
+.home-hero-form {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+}
+
+.home-hero-input {
+  width: 400px;
+  max-width: 100%;
+  padding: 8px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+}
+
+.home-hero-form button {
+  padding: 8px 16px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+}
