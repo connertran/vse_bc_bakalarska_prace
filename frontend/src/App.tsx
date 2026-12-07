@@ -5,6 +5,7 @@ import RegisterForm from "./auth/RegisterForm";
 import Navbar from "./components/Navbar";
 import InsertCoursesPage from "./pages/admin/InsertCoursesPage";
 import Portfolio from "./pages/portfolio/Portfolio";
+import CreateRequests from "./pages/create_requests/CreateRequests";
 
 function App({ router: RouterComponent = BrowserRouter }) {
   return (
@@ -15,6 +16,7 @@ function App({ router: RouterComponent = BrowserRouter }) {
         <Route path="/register" element={<RegisterForm />} />
         <Route path="/admin/insert-courses" element={<InsertCoursesPage />} />
         <Route path="/portfolio/:id" element={<Portfolio />} />
+        <Route path="/create-requests" element={<CreateRequests />} />
         <Route path="/" element={<Home />} />
       </Routes>
     </RouterComponent>
