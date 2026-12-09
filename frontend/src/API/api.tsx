@@ -11,6 +11,8 @@ import type {
   CourseSearchBy,
   UserCourseInsertData,
   HelperUser,
+  HelpRequest,
+  HelpRequestInsertData,
 } from "./types";
 import { getTokenFromLocalStorage } from "../auth/localStorage";
 
@@ -137,6 +139,14 @@ class API {
   ): Promise<HelperUser[]> {
     let res = await this.request(`users/course/${by}`, { q });
     return res.users;
+  }
+
+  // save a new help request
+  static async createHelpRequest(
+    data: HelpRequestInsertData,
+  ): Promise<HelpRequest> {
+    let res = await this.request(`help-requests`, data, "post");
+    return res.helpRequest;
   }
 }
 export default API;

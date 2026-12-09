@@ -103,7 +103,35 @@ type UserCourseInsertData = {
   notification_enabled: boolean;
 };
 
+// POST /help-requests request body
+type HelpRequestInsertData = {
+  user_id: number;
+  title: string;
+  description: string;
+  deadline: string; // ISO date-time
+  budget?: number;
+  urgency?: string;
+  course_id?: number;
+};
+
+// response of POST /help-requests API
+type HelpRequest = {
+  id: number;
+  title: string;
+  description: string;
+  budget: string | null;
+  urgency: string | null;
+  status: string;
+  deadline: string;
+  created_at: string;
+  updated_at: string;
+  user_id: number;
+  course_id: number | null;
+};
+
 export type {
+  HelpRequest,
+  HelpRequestInsertData,
   HelperUser,
   UserCourseInsertData,
   CourseSearchResult,
