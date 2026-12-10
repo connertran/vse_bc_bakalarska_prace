@@ -1,12 +1,11 @@
 "use strict";
 
 import { Router } from "express";
-import { BadRequestError, ForbiddenError } from "../expressError";
+import { BadRequestError } from "../expressError";
 import FieldOfStudy from "../models/fieldOfStudy";
-import User from "../models/user";
 import fieldOfStudySchema from "../schemas/fieldOfStudy/fieldOfStudy.json";
 import jsonschema, { type ValidationError } from "jsonschema";
-import { ensureAdmin, ensureLoggedIn } from "../middleware/auth";
+import { ensureAdmin, ensureCorrectUserOrAdmin } from "../middleware/auth";
 import { parseId } from "./helperFunctions";
 const router = Router();
 
@@ -56,7 +55,8 @@ router.post("/", ensureAdmin, async function (req, res, next) {
  */
 router.post(
   "/:fieldOfStudyId/users/:userId",
-  ensureLoggedIn,
+  // user can only change their own fields of study
+  ensureCorrectUserOrAdmin("userId"),
   async function (req, res, next) {
     try {
       const fieldOfStudyId = parseId(
@@ -64,14 +64,6 @@ router.post(
         "Field of study id",
       );
       const userId = parseId(req.params.userId, "User id");
-
-      // user can only change their own fields of study
-      const user = await User.findById(userId);
-      const isSelf = user.email === res.locals.user.email;
-      if (!isSelf && !res.locals.user.isAdmin)
-        throw new ForbiddenError(
-          "You can only change your own fields of study",
-        );
 
       const fieldOfStudy = await FieldOfStudy.addUserToFieldOfStudy(
         userId,

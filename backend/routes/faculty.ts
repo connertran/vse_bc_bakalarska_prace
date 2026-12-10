@@ -1,12 +1,11 @@
 "use strict";
 
 import { Router } from "express";
-import { BadRequestError, ForbiddenError } from "../expressError";
+import { BadRequestError } from "../expressError";
 import Faculty from "../models/faculty";
-import User from "../models/user";
 import facultyDataSchema from "../schemas/faculty/facultyData.json";
 import jsonschema, { type ValidationError } from "jsonschema";
-import { ensureAdmin, ensureLoggedIn } from "../middleware/auth";
+import { ensureAdmin, ensureCorrectUserOrAdmin } from "../middleware/auth";
 import { parseId } from "./helperFunctions";
 const router = Router();
 
@@ -92,16 +91,12 @@ router.post("/", ensureAdmin, async function (req, res, next) {
  */
 router.post(
   "/:facultyId/users/:userId",
-  ensureLoggedIn,
+  // user can only change their own faculties
+  ensureCorrectUserOrAdmin("userId"),
   async function (req, res, next) {
     try {
       const facultyId = parseId(req.params.facultyId, "Faculty id");
       const userId = parseId(req.params.userId, "User id");
-
-      const user = await User.findById(userId);
-      const isSelf = user.email === res.locals.user.email; // check if the id is owned by the user
-      if (!isSelf && !res.locals.user.isAdmin)
-        throw new ForbiddenError("You can only change your own faculties");
 
       const faculty = await Faculty.addUserToFaculty(userId, facultyId);
       return res.status(201).json({ faculty });

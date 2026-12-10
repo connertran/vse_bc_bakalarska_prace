@@ -6,6 +6,9 @@ import Navbar from "./components/Navbar";
 import InsertCoursesPage from "./pages/admin/InsertCoursesPage";
 import Portfolio from "./pages/portfolio/Portfolio";
 import CreateRequests from "./pages/create_requests/CreateRequests";
+import HelpRequests from "./pages/help_requests/HelpRequests";
+import HelpRequestDetail from "./pages/help_request_detail/HelpRequestDetail";
+import MyRequests from "./pages/my_requests/MyRequests";
 
 function App({ router: RouterComponent = BrowserRouter }) {
   return (
@@ -17,6 +20,9 @@ function App({ router: RouterComponent = BrowserRouter }) {
         <Route path="/admin/insert-courses" element={<InsertCoursesPage />} />
         <Route path="/portfolio/:id" element={<Portfolio />} />
         <Route path="/create-requests" element={<CreateRequests />} />
+        <Route path="/help-requests" element={<HelpRequests />} />
+        <Route path="/help-requests/:id" element={<HelpRequestDetail />} />
+        <Route path="/my-requests" element={<MyRequests />} />
         <Route path="/" element={<Home />} />
       </Routes>
     </RouterComponent>

@@ -12,6 +12,8 @@ import type {
   UserCourseInsertData,
   HelperUser,
   HelpRequest,
+  HelpRequestWithCourse,
+  HelpRequestDetail,
   HelpRequestInsertData,
 } from "./types";
 import { getTokenFromLocalStorage } from "../auth/localStorage";
@@ -147,6 +149,36 @@ class API {
   ): Promise<HelpRequest> {
     let res = await this.request(`help-requests`, data, "post");
     return res.helpRequest;
+  }
+
+  // get help requests: from the portfolio courses
+  static async getPortfolioHelpRequests(
+    id: number,
+  ): Promise<HelpRequestWithCourse[]> {
+    let res = await this.request(`help-requests/users/${id}/portfolio`);
+    return res.helpRequests;
+  }
+
+  // get help request by id
+  static async getHelpRequest(id: number): Promise<HelpRequestDetail> {
+    let res = await this.request(`help-requests/${id}`);
+    return res.helpRequest;
+  }
+
+  // return other courses of the same course (for recommendations)
+  static async getRelatedHelpRequests(
+    id: number,
+  ): Promise<HelpRequestWithCourse[]> {
+    let res = await this.request(`help-requests/${id}/related`);
+    return res.helpRequests;
+  }
+
+  // get all user's help requests
+  static async getUserHelpRequests(
+    id: number,
+  ): Promise<HelpRequestWithCourse[]> {
+    let res = await this.request(`help-requests/users/${id}`);
+    return res.helpRequests;
   }
 }
 export default API;

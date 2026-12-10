@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router";
+import { Link, NavLink, useLocation, useNavigate } from "react-router";
 import API from "../API/api";
 import logout from "../auth/logout";
 import isAdmin from "../auth/isAdmin";
@@ -70,13 +70,28 @@ function Navbar() {
 
   return (
     <nav className="navbar">
-      <Link to="/">Home</Link>
+      <div className="navbar-links">
+        <Link to="/" className="navbar-logo">
+          Logo
+        </Link>
+
+        {/* For logged in users */}
+        {API.token && (
+          <>
+            <NavLink to="/" end>
+              Find Helpers
+            </NavLink>
+            <NavLink to="/help-requests">Help Requests</NavLink>
+            <NavLink to="/my-requests">My Requests</NavLink>
+          </>
+        )}
+      </div>
 
       <div className="navbar-actions">
         {API.token ? (
           <>
             <button type="button" onClick={handleCreateRequests}>
-              + Create Requests
+              + Create Request
             </button>
 
             <div className="navbar-profile">

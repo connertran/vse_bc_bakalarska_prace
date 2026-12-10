@@ -129,7 +129,26 @@ type HelpRequest = {
   course_id: number | null;
 };
 
+// GET /help-requests (+ /users/:userId, /users/:userId/portfolio)
+type HelpRequestWithCourse = HelpRequest & {
+  course_code: string | null;
+  course_name: string | null;
+};
+
+// GET /help-requests/:id (help request - detailed page)
+type HelpRequestDetail = HelpRequestWithCourse & {
+  faculty_name: string | null;
+  university_name: string | null;
+  poster_name: string;
+  poster_profile_pic: string;
+  poster_email_verified: boolean;
+  poster_university_name: string | null;
+  poster_faculty_name: string | null;
+};
+
 export type {
+  HelpRequestDetail,
+  HelpRequestWithCourse,
   HelpRequest,
   HelpRequestInsertData,
   HelperUser,

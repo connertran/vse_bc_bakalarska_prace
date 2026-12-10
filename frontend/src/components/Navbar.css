@@ -6,6 +6,24 @@
   padding: 8px 16px;
 }
 
+.navbar-links {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.navbar-logo {
+  padding: 4px 12px;
+  border: 1px solid #333;
+  border-radius: 8px;
+}
+
+/* highlight the current page navbar link button */
+.navbar-links a.active {
+  font-weight: 700;
+  text-decoration: underline;
+}
+
 .navbar-actions {
   display: flex;
   align-items: center;

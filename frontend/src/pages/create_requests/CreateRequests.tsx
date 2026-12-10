@@ -115,7 +115,7 @@ function CreateRequests() {
         ...(urgency && { urgency }),
         ...(budget && { budget: Number(budget) }),
       });
-      navigate("/");
+      navigate("/my-requests");
     } catch (err) {
       setError(Array.isArray(err) ? err.join(", ") : "Request failed");
       setIsSubmitting(false);

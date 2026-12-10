@@ -4,7 +4,7 @@
 
 import jwt from "jsonwebtoken";
 import { SECRET_KEY } from "../config";
-import { UnauthorizedError } from "../expressError";
+import { ForbiddenError, UnauthorizedError } from "../expressError";
 import { Request, Response, NextFunction } from "express";
 
 /** Middleware: Authenticate user.
@@ -62,4 +62,28 @@ function ensureAdmin(req: Request, res: Response, next: NextFunction) {
   }
 }
 
-export { authenticateJWT, ensureLoggedIn, ensureAdmin };
+/** Middleware to check when only the user themselves or an admin is allowed.
+ *
+ */
+function ensureCorrectUserOrAdmin(paramName = "userId") {
+  return function (req: Request, res: Response, next: NextFunction) {
+    try {
+      const user = res.locals.user;
+      if (!user) throw new UnauthorizedError();
+
+      const isSelf = Number(user.id) === Number(req.params[paramName]);
+      if (!isSelf && !user.isAdmin)
+        throw new ForbiddenError("You can only access your own data");
+      return next();
+    } catch (e) {
+      return next(e);
+    }
+  };
+}
+
+export {
+  authenticateJWT,
+  ensureLoggedIn,
+  ensureAdmin,
+  ensureCorrectUserOrAdmin,
+};

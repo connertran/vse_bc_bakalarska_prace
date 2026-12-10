@@ -8,9 +8,12 @@ import courseDataSchema from "../schemas/course/courseData.json";
 import userCourseDataSchema from "../schemas/course/userCourseData.json";
 import userCourseNotificationSchema from "../schemas/course/userCourseNotification.json";
 import jsonschema, { type ValidationError } from "jsonschema";
-import { ensureAdmin } from "../middleware/auth";
+import {
+  ensureAdmin,
+  ensureLoggedIn,
+  ensureCorrectUserOrAdmin,
+} from "../middleware/auth";
 import { parseId, parseSearchText } from "./helperFunctions";
-import { ensureLoggedIn } from "../middleware/auth";
 const router = Router();
 
 /** GET /courses/ => {courses: [{id, course_code, name, description, syllabus_URL, is_active, faculty_ID}, ...]}
@@ -134,7 +137,7 @@ router.post("/user", ensureLoggedIn, async function (req, res, next) {
  */
 router.patch(
   "/user/:userId/:courseId/notification",
-  ensureLoggedIn,
+  ensureCorrectUserOrAdmin("userId"),
   async function (req, res, next) {
     try {
       const validator = jsonschema.validate(
@@ -150,11 +153,6 @@ router.patch(
 
       const userId = parseId(req.params.userId, "User id");
       const courseId = parseId(req.params.courseId, "Course id");
-
-      const user = await User.findById(userId);
-      const isSelf = user.email === res.locals.user.email;
-      if (!isSelf && !res.locals.user.isAdmin)
-        throw new ForbiddenError("You can only change your own courses");
 
       const userCourse = await Course.updateNotification(
         userId,
@@ -177,17 +175,12 @@ router.patch(
  */
 router.delete(
   "/user/:userId/:courseId",
-  ensureLoggedIn,
+  // user can only remove courses from their OWN account
+  ensureCorrectUserOrAdmin("userId"),
   async function (req, res, next) {
     try {
       const userId = parseId(req.params.userId, "User id");
       const courseId = parseId(req.params.courseId, "Course id");
-
-      // user can only remove courses from their OWN account
-      const user = await User.findById(userId);
-      const isSelf = user.email === res.locals.user.email;
-      if (!isSelf && !res.locals.user.isAdmin)
-        throw new ForbiddenError("You can only change your own courses");
 
       const deleted = await Course.removeCourseFromUser(userId, courseId);
       return res.json({ deleted });

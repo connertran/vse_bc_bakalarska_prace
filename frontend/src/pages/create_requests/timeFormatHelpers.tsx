@@ -9,3 +9,8 @@ export function toDeadlineDate(date: string, time: string) {
   const deadline = new Date(`${date}T${time}`);
   return Number.isNaN(deadline.getTime()) ? null : deadline;
 }
+
+// ISO date-time to string
+export function formatDateTime(value: string) {
+  return new Date(value).toLocaleString();
+}
