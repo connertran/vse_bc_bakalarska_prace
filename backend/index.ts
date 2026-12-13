@@ -14,6 +14,7 @@ import facultyRouter from "./routes/faculty";
 import courseRouter from "./routes/course";
 import fieldOfStudyRouter from "./routes/filedOfStudy";
 import helpRequestRouter from "./routes/helpRequest";
+import offerRouter from "./routes/offer";
 import reviewRouter from "./routes/review";
 import sessionRouter from "./routes/session";
 import userRouter from "./routes/user";
@@ -37,6 +38,7 @@ app.use("/faculties", facultyRouter);
 app.use("/courses", courseRouter);
 app.use("/fields-of-study", fieldOfStudyRouter);
 app.use("/help-requests", helpRequestRouter);
+app.use("/offers", offerRouter);
 app.use("/reviews", reviewRouter);
 app.use("/sessions", sessionRouter);
 

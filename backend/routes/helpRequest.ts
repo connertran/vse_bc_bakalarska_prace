@@ -1,9 +1,8 @@
 "use strict";
 
 import { Router } from "express";
-import { BadRequestError, ForbiddenError } from "../expressError";
+import { BadRequestError } from "../expressError";
 import HelpRequest from "../models/helpRequest";
-import User from "../models/user";
 import helpRequestSchema from "../schemas/helpRequest/helpRequestData.json";
 import jsonschema, { type ValidationError } from "jsonschema";
 import { ensureLoggedIn, ensureCorrectUserOrAdmin } from "../middleware/auth";
@@ -110,27 +109,26 @@ router.get("/:id", ensureLoggedIn, async function (req, res, next) {
  *
  * Authorization required: the request owner themselves or an admin
  */
-router.post("/", ensureLoggedIn, async function (req, res, next) {
-  try {
-    const validator = jsonschema.validate(req.body, helpRequestSchema);
-    if (!validator.valid) {
-      const errs = validator.errors
-        .map((e: ValidationError) => e.message)
-        .join(", ");
-      throw new BadRequestError(errs);
+// the owner (user_id in the body) must be the logged in user or an admin
+router.post(
+  "/",
+  ensureCorrectUserOrAdmin("user_id", "body"),
+  async function (req, res, next) {
+    try {
+      const validator = jsonschema.validate(req.body, helpRequestSchema);
+      if (!validator.valid) {
+        const errs = validator.errors
+          .map((e: ValidationError) => e.message)
+          .join(", ");
+        throw new BadRequestError(errs);
+      }
+
+      const helpRequest = await HelpRequest.create(req.body);
+      return res.status(201).json({ helpRequest });
+    } catch (e) {
+      return next(e);
     }
-
-    // user identity check
-    const owner = await User.findById(req.body.user_id);
-    const isSelf = owner.email === res.locals.user.email;
-    if (!isSelf && !res.locals.user.isAdmin)
-      throw new ForbiddenError("You can only create requests for yourself");
-
-    const helpRequest = await HelpRequest.create(req.body);
-    return res.status(201).json({ helpRequest });
-  } catch (e) {
-    return next(e);
-  }
-});
+  },
+);
 
 export default router;

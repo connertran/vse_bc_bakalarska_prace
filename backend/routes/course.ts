@@ -1,9 +1,8 @@
 "use strict";
 
 import { Router } from "express";
-import { BadRequestError, ForbiddenError } from "../expressError";
+import { BadRequestError } from "../expressError";
 import Course from "../models/course";
-import User from "../models/user";
 import courseDataSchema from "../schemas/course/courseData.json";
 import userCourseDataSchema from "../schemas/course/userCourseData.json";
 import userCourseNotificationSchema from "../schemas/course/userCourseNotification.json";
@@ -104,28 +103,27 @@ router.get("/user/:id", ensureLoggedIn, async function (req, res, next) {
  * Authorization required: the user themselves or admin
  *
  */
-router.post("/user", ensureLoggedIn, async function (req, res, next) {
-  try {
-    const validator = jsonschema.validate(req.body, userCourseDataSchema);
-    if (!validator.valid) {
-      const errs = validator.errors
-        .map((e: ValidationError) => e.message)
-        .join(", ");
-      throw new BadRequestError(errs);
+// user can only add courses to their OWN account
+router.post(
+  "/user",
+  ensureCorrectUserOrAdmin("user_id", "body"),
+  async function (req, res, next) {
+    try {
+      const validator = jsonschema.validate(req.body, userCourseDataSchema);
+      if (!validator.valid) {
+        const errs = validator.errors
+          .map((e: ValidationError) => e.message)
+          .join(", ");
+        throw new BadRequestError(errs);
+      }
+
+      const userCourse = await Course.addCourseToUser(req.body);
+      return res.status(201).json({ userCourse });
+    } catch (e) {
+      return next(e);
     }
-
-    // user can only add courses to their OWN account
-    const user = await User.findById(req.body.user_id);
-    const isSelf = user.email === res.locals.user.email;
-    if (!isSelf && !res.locals.user.isAdmin)
-      throw new ForbiddenError("You can only change your own courses");
-
-    const userCourse = await Course.addCourseToUser(req.body);
-    return res.status(201).json({ userCourse });
-  } catch (e) {
-    return next(e);
-  }
-});
+  },
+);
 
 /** PATCH /courses/user/:userId/:courseId/notification { notification_enabled }
  *   => {userCourse: {user_id, course_id, notification_enabled}}

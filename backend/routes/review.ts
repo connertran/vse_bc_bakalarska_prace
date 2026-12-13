@@ -6,7 +6,7 @@ import Review from "../models/review";
 import User from "../models/user";
 import reviewSchema from "../schemas/review/reviewData.json";
 import jsonschema, { type ValidationError } from "jsonschema";
-import { ensureLoggedIn } from "../middleware/auth";
+import { ensureLoggedIn, ensureCorrectUserOrAdmin } from "../middleware/auth";
 import { parseId } from "./helperFunctions";
 
 const router = Router();
@@ -59,28 +59,27 @@ router.get(
  *
  * Authorization required: the reviewer themselves or an admin
  */
-router.post("/", ensureLoggedIn, async function (req, res, next) {
-  try {
-    const validator = jsonschema.validate(req.body, reviewSchema);
-    if (!validator.valid) {
-      const errs = validator.errors
-        .map((e: ValidationError) => e.message)
-        .join(", ");
-      throw new BadRequestError(errs);
+// the reviewer (reviewer_id in the body) must be the logged in user or an admin
+router.post(
+  "/",
+  ensureCorrectUserOrAdmin("reviewer_id", "body"),
+  async function (req, res, next) {
+    try {
+      const validator = jsonschema.validate(req.body, reviewSchema);
+      if (!validator.valid) {
+        const errs = validator.errors
+          .map((e: ValidationError) => e.message)
+          .join(", ");
+        throw new BadRequestError(errs);
+      }
+
+      const review = await Review.create(req.body);
+      return res.status(201).json({ review });
+    } catch (e) {
+      return next(e);
     }
-
-    // the logged in user must be the reviewer
-    const reviewer = await User.findById(req.body.reviewer_id);
-    const isSelf = reviewer.email === res.locals.user.email;
-    if (!isSelf && !res.locals.user.isAdmin)
-      throw new ForbiddenError("You can only be a reviewer");
-
-    const review = await Review.create(req.body);
-    return res.status(201).json({ review });
-  } catch (e) {
-    return next(e);
-  }
-});
+  },
+);
 
 /** DELETE /reviews/:id => {deleted: id}
  *

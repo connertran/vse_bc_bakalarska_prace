@@ -65,13 +65,17 @@ function ensureAdmin(req: Request, res: Response, next: NextFunction) {
 /** Middleware to check when only the user themselves or an admin is allowed.
  *
  */
-function ensureCorrectUserOrAdmin(paramName = "userId") {
+function ensureCorrectUserOrAdmin(
+  idName = "userId",
+  source: "params" | "body" = "params",
+) {
   return function (req: Request, res: Response, next: NextFunction) {
     try {
       const user = res.locals.user;
       if (!user) throw new UnauthorizedError();
 
-      const isSelf = Number(user.id) === Number(req.params[paramName]);
+      const requestedId = Number(req[source]?.[idName]);
+      const isSelf = Number(user.id) === requestedId;
       if (!isSelf && !user.isAdmin)
         throw new ForbiddenError("You can only access your own data");
       return next();

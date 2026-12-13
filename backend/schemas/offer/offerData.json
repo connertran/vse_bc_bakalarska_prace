@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "user_id": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "help_request_id": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "message": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 255
+    },
+    "proposed_price": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 99999999.99
+    }
+  },
+  "required": ["user_id", "help_request_id", "message", "proposed_price"],
+  "additionalProperties": false
+}
