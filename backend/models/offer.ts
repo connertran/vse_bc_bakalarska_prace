@@ -1,8 +1,12 @@
 "use strict";
 
 import db from "../db";
-import { BadRequestError, NotFoundError } from "../expressError";
-import User from "./user";
+import {
+  BadRequestError,
+  ForbiddenError,
+  NotFoundError,
+} from "../expressError";
+import User, { RANKED_USER_COLUMNS_SQL, RANKED_USERS_ORDER } from "./user";
 
 type OfferData = {
   user_id: number;
@@ -49,6 +53,55 @@ class Offer {
       [data.message, data.proposed_price, data.user_id, data.help_request_id],
     );
     return result.rows[0];
+  }
+
+  static async findByUserAndHelpRequest(userId: number, helpRequestId: number) {
+    const result = await db.query(
+      `SELECT message, proposed_price, status, created_at,
+              user_ID AS user_id, help_request_ID AS help_request_id
+       FROM offer
+       WHERE user_ID = $1 AND help_request_ID = $2`,
+      [userId, helpRequestId],
+    );
+    return result.rows[0] ?? null;
+  }
+
+  // find all offers
+  static async findAllByHelpRequest(
+    helpRequestId: number,
+    requester: { id: number; isAdmin: boolean },
+  ) {
+    const requestResult = await db.query(
+      `SELECT user_ID FROM help_request WHERE id = $1`,
+      [helpRequestId],
+    );
+    const helpRequest = requestResult.rows[0];
+    if (!helpRequest)
+      throw new NotFoundError(`No help request with id: ${helpRequestId}`);
+
+    const isOwner = Number(helpRequest.user_id) === Number(requester.id);
+    if (!isOwner && !requester.isAdmin)
+      throw new ForbiddenError("Only the owner can see the offers");
+
+    const result = await db.query(
+      `SELECT o.message, o.proposed_price, o.status, o.created_at,
+              ${RANKED_USER_COLUMNS_SQL}
+       FROM offer o
+       JOIN "user" u ON u.id = o.user_ID
+       WHERE o.help_request_ID = $1
+       ${RANKED_USERS_ORDER}, o.created_at`,
+      [helpRequestId],
+    );
+
+    return result.rows.map(
+      ({ message, proposed_price, status, created_at, ...user }) => ({
+        message,
+        proposed_price,
+        status,
+        created_at,
+        user,
+      }),
+    );
   }
 }
 

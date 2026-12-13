@@ -15,6 +15,9 @@ import type {
   HelpRequestWithCourse,
   HelpRequestDetail,
   HelpRequestInsertData,
+  Offer,
+  OfferInsertData,
+  HelpRequestOffer,
 } from "./types";
 import { getTokenFromLocalStorage } from "../auth/localStorage";
 
@@ -179,6 +182,31 @@ class API {
   ): Promise<HelpRequestWithCourse[]> {
     let res = await this.request(`help-requests/users/${id}`);
     return res.helpRequests;
+  }
+
+  // send an offer to help with a help request
+  static async createOffer(data: OfferInsertData): Promise<Offer> {
+    let res = await this.request(`offers`, data, "post");
+    return res.offer;
+  }
+
+  // get the ranked helpers (+ their offer) of a help request
+  static async getHelpRequestOffers(
+    helpRequestId: number,
+  ): Promise<HelpRequestOffer[]> {
+    let res = await this.request(`offers/help-requests/${helpRequestId}`);
+    return res.offers;
+  }
+
+  // if the user already sent an offer to a help request
+  static async getUserOffer(
+    userId: number,
+    helpRequestId: number,
+  ): Promise<Offer | null> {
+    let res = await this.request(
+      `offers/users/${userId}/help-requests/${helpRequestId}`,
+    );
+    return res.offer;
   }
 }
 export default API;

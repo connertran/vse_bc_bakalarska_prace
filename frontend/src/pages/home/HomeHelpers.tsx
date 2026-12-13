@@ -84,8 +84,8 @@ function CardHelper({ user }: { user: HelperUser }) {
       />
       <h3>
         {user.name}
-        {/* show verifed icon*/}
-        {user.email_verified && (
+        {/* show verified icon */}
+        {user.email_verified && user.alt_email_verified && (
           <span className="home-helper-verified" title="Verified student">
             {" "}
             &#10003;

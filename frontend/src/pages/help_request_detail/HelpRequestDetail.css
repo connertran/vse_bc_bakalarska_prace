@@ -92,6 +92,48 @@
   cursor: pointer;
 }
 
+/* owner view: show list of ranked helpers */
+.hrd-offers {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hrd-offer {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+}
+
+.hrd-offer p {
+  margin: 0 0 4px;
+}
+
+.hrd-offer-rank {
+  font-weight: bold;
+}
+
+.hrd-offer-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.hrd-offer-message {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.hrd-offer-price {
+  font-weight: bold;
+  white-space: nowrap;
+}
+
 /* offer help pop-up */
 .hrd-modal-backdrop {
   position: fixed;

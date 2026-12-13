@@ -87,6 +87,7 @@ type HelperUser = {
   university_id: number | null;
   hourly_rate: number | null;
   email_verified: boolean;
+  alt_email_verified: boolean;
   university_name: string | null;
   study_program: string | null;
   course_codes: string[];
@@ -112,6 +113,33 @@ type HelpRequestInsertData = {
   budget?: number;
   urgency?: string;
   course_id?: number;
+};
+
+// POST /offers request body
+type OfferInsertData = {
+  user_id: number;
+  help_request_id: number;
+  message: string;
+  proposed_price: number;
+};
+
+// response of POST /offers API
+type Offer = {
+  message: string;
+  proposed_price: string;
+  status: string;
+  created_at: string;
+  user_id: number;
+  help_request_id: number;
+};
+
+// GET /offers/help-requests/:id (ranked helpers with their offer)
+type HelpRequestOffer = {
+  message: string;
+  proposed_price: string;
+  status: string;
+  created_at: string;
+  user: HelperUser;
 };
 
 // response of POST /help-requests API
@@ -142,11 +170,15 @@ type HelpRequestDetail = HelpRequestWithCourse & {
   poster_name: string;
   poster_profile_pic: string;
   poster_email_verified: boolean;
+  poster_alt_email_verified: boolean;
   poster_university_name: string | null;
   poster_faculty_name: string | null;
 };
 
 export type {
+  Offer,
+  HelpRequestOffer,
+  OfferInsertData,
   HelpRequestDetail,
   HelpRequestWithCourse,
   HelpRequest,

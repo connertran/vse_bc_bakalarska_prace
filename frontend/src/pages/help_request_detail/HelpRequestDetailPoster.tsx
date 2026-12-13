@@ -6,14 +6,17 @@ import HelpRequestDetailOfferForm from "./HelpRequestDetailOfferForm.tsx";
 type HelpRequestDetailPosterProps = {
   helpRequest: HelpRequestDetail;
   isOwner: boolean; // to show "send offer" button or "portfolio" button, if owner
+  hasSentOffer: boolean; // if the user already sent an offer to this help request
 };
 
 function HelpRequestDetailPoster({
   helpRequest,
   isOwner,
+  hasSentOffer,
 }: HelpRequestDetailPosterProps) {
   const navigate = useNavigate();
   const [isOfferOpen, setIsOfferOpen] = useState(false);
+  const [isOfferSent, setIsOfferSent] = useState(hasSentOffer);
 
   const portfolioPath = `/portfolio/${helpRequest.user_id}`;
   const school = [
@@ -41,9 +44,11 @@ function HelpRequestDetailPoster({
         <div>
           <p>
             <Link to={portfolioPath}>{helpRequest.poster_name}</Link>
-            {helpRequest.poster_email_verified && (
-              <span className="hrd-verified"> &#10003; Verified student</span>
-            )}
+
+            {helpRequest.poster_email_verified &&
+              helpRequest.poster_alt_email_verified && (
+                <span className="hrd-verified"> &#10003; Verified student</span>
+              )}
           </p>
           {school && <p className="hrd-school">{school}</p>}
         </div>
@@ -57,6 +62,10 @@ function HelpRequestDetailPoster({
         >
           Portfolio
         </button>
+      ) : isOfferSent ? (
+        <button type="button" className="hrd-button" disabled>
+          Offer sent
+        </button>
       ) : (
         <button
           type="button"
@@ -68,7 +77,11 @@ function HelpRequestDetailPoster({
       )}
 
       {isOfferOpen && (
-        <HelpRequestDetailOfferForm onClose={() => setIsOfferOpen(false)} />
+        <HelpRequestDetailOfferForm
+          helpRequestId={helpRequest.id}
+          onClose={() => setIsOfferOpen(false)}
+          onSent={() => setIsOfferSent(true)}
+        />
       )}
     </div>
   );

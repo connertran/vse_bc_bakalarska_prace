@@ -3,20 +3,23 @@ import { useParams } from "react-router";
 import API from "../../API/api";
 import type {
   HelpRequestDetail as HelpRequestDetailData,
+  HelpRequestOffer,
   HelpRequestWithCourse,
 } from "../../API/types";
 import getCurrentUserId from "../../auth/getCurrentUserId";
 import LoggedInStatusRedirection from "../../auth/LoggedInStatusRedirection";
 import { formatDateTime } from "../create_requests/timeFormatHelpers";
-import MyRequestsCard from "../my_requests/MyRequestsCard";
+import HelpRequestDetailOffers from "./HelpRequestDetailOffers.tsx";
 import HelpRequestDetailPoster from "./HelpRequestDetailPoster.tsx";
-import "../my_requests/MyRequests.css";
+import HelpRequestDetailRelated from "./HelpRequestDetailRelated.tsx";
 import "./HelpRequestDetail.css";
 
 type DetailResponse = {
   id: string;
   helpRequest: HelpRequestDetailData | null;
-  related: HelpRequestWithCourse[];
+  related: HelpRequestWithCourse[]; // loaded for non-owner
+  offers: HelpRequestOffer[]; // loaded for help request owner
+  hasSentOffer: boolean;
   error: string | null;
 };
 
@@ -33,12 +36,32 @@ function HelpRequestDetail() {
 
     async function loadHelpRequest() {
       try {
-        const [helpRequest, related] = await Promise.all([
-          API.getHelpRequest(requestId),
-          API.getRelatedHelpRequests(requestId),
-        ]);
+        const helpRequest = await API.getHelpRequest(requestId);
+        const isOwner = Number(currentUserId) === Number(helpRequest.user_id);
+
+        // owner => show list of ranked helpers, others => related requests
+        let related: HelpRequestWithCourse[] = [];
+        let offers: HelpRequestOffer[] = [];
+        let hasSentOffer = false;
+        if (isOwner) offers = await API.getHelpRequestOffers(requestId);
+        else {
+          const [relatedRequests, userOffer] = await Promise.all([
+            API.getRelatedHelpRequests(requestId),
+            currentUserId ? API.getUserOffer(currentUserId, requestId) : null,
+          ]);
+          related = relatedRequests;
+          hasSentOffer = userOffer !== null;
+        }
+
         if (!isCancelled)
-          setResponse({ id, helpRequest, related, error: null });
+          setResponse({
+            id,
+            helpRequest,
+            related,
+            offers,
+            hasSentOffer,
+            error: null,
+          });
       } catch (err) {
         console.error("Failed to load the help request:", err);
         if (!isCancelled)
@@ -46,6 +69,8 @@ function HelpRequestDetail() {
             id,
             helpRequest: null,
             related: [],
+            offers: [],
+            hasSentOffer: false,
             error: Array.isArray(err) ? err.join(", ") : "Request failed",
           });
       }
@@ -57,11 +82,15 @@ function HelpRequestDetail() {
     return () => {
       isCancelled = true;
     };
-  }, [id]);
+  }, [id, currentUserId]);
 
   const isLoading = response?.id !== id;
   const helpRequest = isLoading ? null : response.helpRequest;
   const related = isLoading ? [] : response.related;
+  const offers = isLoading ? [] : response.offers;
+  const isOwner =
+    helpRequest !== null &&
+    Number(currentUserId) === Number(helpRequest.user_id);
 
   return (
     <main className="hrd-page">
@@ -111,27 +140,21 @@ function HelpRequestDetail() {
                 </li>
               </ul>
 
-              <div className="hrd-box">
-                <h2>Other help requests from the same course</h2>
-                {related.length === 0 ? (
-                  <p>No other requests for this course.</p>
-                ) : (
-                  <ul className="mr-list">
-                    {related.map((request) => (
-                      <li key={request.id}>
-                        <MyRequestsCard request={request} />
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
+              {isOwner ? (
+                // if own onwer show list of ranked helpers
+                <HelpRequestDetailOffers offers={offers} />
+              ) : (
+                <HelpRequestDetailRelated related={related} />
+              )}
             </section>
 
             <aside className="hrd-side">
               <HelpRequestDetailPoster
                 helpRequest={helpRequest}
                 // to show "send offer" button or "portfolio" button, if owner
-                isOwner={Number(currentUserId) === Number(helpRequest.user_id)}
+                isOwner={isOwner}
+                // to show "offer sent" instead of "offer help"
+                hasSentOffer={response?.hasSentOffer ?? false}
               />
             </aside>
           </div>

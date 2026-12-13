@@ -5,9 +5,69 @@ import { BadRequestError } from "../expressError";
 import Offer from "../models/offer";
 import offerSchema from "../schemas/offer/offerData.json";
 import jsonschema, { type ValidationError } from "jsonschema";
-import { ensureCorrectUserOrAdmin } from "../middleware/auth";
+import { ensureLoggedIn, ensureCorrectUserOrAdmin } from "../middleware/auth";
+import { parseId } from "./helperFunctions";
 
 const router = Router();
+
+/** GET /offers/help-requests/:helpRequestId
+ *    => {offers: [{message, proposed_price, status, created_at,
+ *        user: {id, name, profile_pic, bio, year_of_study, university_id,
+ *        hourly_rate, email_verified, alt_email_verified, university_name,
+ *        study_program, course_codes, completed_help_requests,
+ *        average_rating}}, ...]}
+ *
+ * All offers + helpers who sent the offers to the help request
+ * Ranked: # of completed help requests (desc), then average rating (desc).
+ *
+ * Authorization required: the owner of the help request or an admin
+ */
+router.get(
+  "/help-requests/:helpRequestId",
+  ensureLoggedIn,
+  async function (req, res, next) {
+    try {
+      const helpRequestId = parseId(
+        req.params.helpRequestId,
+        "Help request id",
+      );
+      const { id, isAdmin } = res.locals.user;
+      const offers = await Offer.findAllByHelpRequest(helpRequestId, {
+        id: Number(id),
+        isAdmin: Boolean(isAdmin),
+      });
+      return res.json({ offers });
+    } catch (e) {
+      return next(e);
+    }
+  },
+);
+
+/** GET /offers/users/:userId/help-requests/:helpRequestId
+ *    => {offer: {message, proposed_price, status, created_at, user_id,
+ *        help_request_id} | null}
+ *
+ *   If the user already sent an offer to a help request
+ *
+ * Authorization required: the helper (userId) themselves or an admin
+ */
+router.get(
+  "/users/:userId/help-requests/:helpRequestId",
+  ensureCorrectUserOrAdmin("userId"),
+  async function (req, res, next) {
+    try {
+      const userId = parseId(req.params.userId, "User id");
+      const helpRequestId = parseId(
+        req.params.helpRequestId,
+        "Help request id",
+      );
+      const offer = await Offer.findByUserAndHelpRequest(userId, helpRequestId);
+      return res.json({ offer });
+    } catch (e) {
+      return next(e);
+    }
+  },
+);
 
 /** POST /offers/
  *    { user_id, help_request_id, message, proposed_price }

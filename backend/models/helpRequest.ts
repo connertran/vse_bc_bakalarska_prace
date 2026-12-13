@@ -92,6 +92,7 @@ class HelpRequest {
       poster_name: poster.name,
       poster_profile_pic: poster.profile_pic,
       poster_email_verified: poster.email_verified,
+      poster_alt_email_verified: poster.alt_email_verified,
       poster_university_name: poster.university?.name ?? null,
       poster_faculty_name: poster.faculties[0]?.name ?? null,
     };

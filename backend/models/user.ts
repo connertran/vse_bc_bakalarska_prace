@@ -21,7 +21,7 @@ type userRegisterData = {
 
 // u alias for the user table
 const USER_COLUMNS_SQL = `u.id, u.name, u.profile_pic, u.bio, u.year_of_study,
-  u.university_ID, u.hourly_rate, u.email_verified`;
+  u.university_ID, u.hourly_rate, u.email_verified, u.alt_email_verified`;
 
 const UNIVERSITY_NAME_SQL = `(SELECT name FROM university WHERE id = u.university_ID) AS university_name`;
 
@@ -58,12 +58,14 @@ const AVERAGE_RATING_SQL = `(
   WHERE reviewee_ID = u.id
 ) AS average_rating`;
 
-const RANKED_USERS_SELECT = `SELECT ${USER_COLUMNS_SQL},
+const RANKED_USER_COLUMNS_SQL = `${USER_COLUMNS_SQL},
   ${UNIVERSITY_NAME_SQL},
   ${STUDY_PROGRAM_SQL},
   ${COURSE_CODES_SQL},
   ${COMPLETED_HELP_REQUESTS_SQL},
-  ${AVERAGE_RATING_SQL}
+  ${AVERAGE_RATING_SQL}`;
+
+const RANKED_USERS_SELECT = `SELECT ${RANKED_USER_COLUMNS_SQL}
 FROM "user" u`;
 
 // RANKING RULES: # of completed help requests (desc), then average rating (desc)
@@ -234,4 +236,5 @@ class User {
   }
 }
 
+export { RANKED_USER_COLUMNS_SQL, RANKED_USERS_ORDER };
 export default User;
