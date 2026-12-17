@@ -16,6 +16,7 @@ import type {
   HelpRequestDetail,
   HelpRequestInsertData,
   Offer,
+  UserOffer,
   OfferInsertData,
   HelpRequestOffer,
 } from "./types";
@@ -188,6 +189,12 @@ class API {
   static async createOffer(data: OfferInsertData): Promise<Offer> {
     let res = await this.request(`offers`, data, "post");
     return res.offer;
+  }
+
+  // all offers sent by the user (newest first)
+  static async getUserOffers(userId: number): Promise<UserOffer[]> {
+    let res = await this.request(`offers/users/${userId}`);
+    return res.offers;
   }
 
   // get the ranked helpers (+ their offer) of a help request

@@ -66,6 +66,28 @@ class Offer {
     return result.rows[0] ?? null;
   }
 
+  static async findAllByUser(userId: number) {
+    // existence check
+    await User.findById(userId);
+
+    const result = await db.query(
+      `SELECT o.message, o.proposed_price, o.status, o.created_at,
+              o.help_request_ID AS help_request_id,
+              hr.title AS help_request_title,
+              hr.status AS help_request_status,
+              hr.deadline AS help_request_deadline,
+              c.course_code, c.name AS course_name
+       FROM offer o
+       JOIN help_request hr ON hr.id = o.help_request_ID
+       LEFT JOIN help_request_course hrc ON hrc.help_request_ID = hr.id
+       LEFT JOIN course c ON c.id = hrc.course_ID
+       WHERE o.user_ID = $1
+       ORDER BY o.created_at DESC`,
+      [userId],
+    );
+    return result.rows;
+  }
+
   // find all offers
   static async findAllByHelpRequest(
     helpRequestId: number,

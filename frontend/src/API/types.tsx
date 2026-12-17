@@ -142,6 +142,20 @@ type HelpRequestOffer = {
   user: HelperUser;
 };
 
+// GET /offers/users/:userId
+type UserOffer = {
+  message: string;
+  proposed_price: string;
+  status: string;
+  created_at: string;
+  help_request_id: number;
+  help_request_title: string;
+  help_request_status: string;
+  help_request_deadline: string;
+  course_code: string | null;
+  course_name: string | null;
+};
+
 // response of POST /help-requests API
 type HelpRequest = {
   id: number;
@@ -177,6 +191,7 @@ type HelpRequestDetail = HelpRequestWithCourse & {
 
 export type {
   Offer,
+  UserOffer,
   HelpRequestOffer,
   OfferInsertData,
   HelpRequestDetail,

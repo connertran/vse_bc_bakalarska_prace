@@ -132,7 +132,7 @@ CREATE TABLE offer
     ( 
      message         VARCHAR(255)  NOT NULL , 
      proposed_price  NUMERIC(10,2)  NOT NULL , 
-     status          VARCHAR(20)  NOT NULL , 
+     status          VARCHAR(20)  NOT NULL , -- pending, accepted, rejected
      created_at      TIMESTAMP WITH TIME ZONE  NOT NULL , 
      user_ID         BIGINT  NOT NULL , 
      help_request_ID BIGINT  NOT NULL 

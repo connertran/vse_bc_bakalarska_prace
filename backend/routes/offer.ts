@@ -43,6 +43,29 @@ router.get(
   },
 );
 
+/** GET /offers/users/:userId
+ *    => {offers: [{message, proposed_price, status, created_at,
+ *        help_request_id, help_request_title, help_request_status,
+ *        help_request_deadline, course_code, course_name}, ...]}
+ *
+ * All offers sent by the user. Order: newest first.
+ *
+ * Authorization required: the user themselves or an admin
+ */
+router.get(
+  "/users/:userId",
+  ensureCorrectUserOrAdmin("userId"),
+  async function (req, res, next) {
+    try {
+      const userId = parseId(req.params.userId, "User id");
+      const offers = await Offer.findAllByUser(userId);
+      return res.json({ offers });
+    } catch (e) {
+      return next(e);
+    }
+  },
+);
+
 /** GET /offers/users/:userId/help-requests/:helpRequestId
  *    => {offer: {message, proposed_price, status, created_at, user_id,
  *        help_request_id} | null}

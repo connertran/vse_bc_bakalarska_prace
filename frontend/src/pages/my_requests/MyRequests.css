@@ -54,6 +54,30 @@
   text-transform: capitalize;
 }
 
+/* segmented control (help requests / my offers) */
+.mr-segments {
+  display: inline-flex;
+  margin-bottom: 16px;
+  padding: 3px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+}
+
+.mr-segment {
+  padding: 6px 16px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+/* selected segment => darker background */
+.mr-segment.is-selected {
+  background: #333;
+  color: #fff;
+}
+
 .mr-meta {
   display: flex;
   flex-wrap: wrap;
