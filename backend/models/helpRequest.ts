@@ -14,9 +14,17 @@ type HelpRequestData = {
   course_id?: number;
 };
 
+// after the deadline the status is set to "in progress"
+const HELP_REQUEST_STATUS_SQL = `CASE
+                WHEN hr.status = 'open' AND hr.deadline <= NOW()
+                THEN 'in progress'
+                ELSE hr.status
+              END`;
+
 // SELECT columns for help requests response
 const HELP_REQUEST_COLUMNS = `hr.id, hr.title, hr.description, hr.budget,
-              hr.urgency, hr.status, hr.deadline, hr.created_at,
+              hr.urgency, ${HELP_REQUEST_STATUS_SQL} AS status,
+              hr.deadline, hr.created_at,
               hr.updated_at, hr.user_ID,
               c.id AS course_id, c.course_code, c.name AS course_name`;
 
@@ -166,4 +174,5 @@ class HelpRequest {
   }
 }
 
+export { HELP_REQUEST_STATUS_SQL };
 export default HelpRequest;

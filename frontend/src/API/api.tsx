@@ -191,6 +191,20 @@ class API {
     return res.offer;
   }
 
+  // owner accepts / declines an offer (if accepted, all other pending offers are rejected)
+  static async updateOfferStatus(
+    helpRequestId: number,
+    userId: number,
+    status: "accepted" | "rejected",
+  ): Promise<HelpRequestOffer[]> {
+    let res = await this.request(
+      `offers/help-requests/${helpRequestId}/users/${userId}`,
+      { status },
+      "patch",
+    );
+    return res.offers;
+  }
+
   // all offers sent by the user (newest first)
   static async getUserOffers(userId: number): Promise<UserOffer[]> {
     let res = await this.request(`offers/users/${userId}`);

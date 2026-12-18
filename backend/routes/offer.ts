@@ -4,6 +4,7 @@ import { Router } from "express";
 import { BadRequestError } from "../expressError";
 import Offer from "../models/offer";
 import offerSchema from "../schemas/offer/offerData.json";
+import offerStatusSchema from "../schemas/offer/offerStatusData.json";
 import jsonschema, { type ValidationError } from "jsonschema";
 import { ensureLoggedIn, ensureCorrectUserOrAdmin } from "../middleware/auth";
 import { parseId } from "./helperFunctions";
@@ -117,6 +118,47 @@ router.post(
 
       const offer = await Offer.create(req.body);
       return res.status(201).json({ offer });
+    } catch (e) {
+      return next(e);
+    }
+  },
+);
+
+/** PATCH /offers/help-requests/:helpRequestId/users/:userId
+ *    { status: "accepted" | "rejected" }
+ *    => {offers: [...]} (same as GET /offers/help-requests/:helpRequestId)
+ *
+ * Accept or decline a pending offer.
+ * If the user accepts an offer, all other pending offers are rejected.
+ *
+ * Authorization required: the owner of the help request or an admin
+ */
+router.patch(
+  "/help-requests/:helpRequestId/users/:userId",
+  ensureLoggedIn,
+  async function (req, res, next) {
+    try {
+      const validator = jsonschema.validate(req.body, offerStatusSchema);
+      if (!validator.valid) {
+        const errs = validator.errors
+          .map((e: ValidationError) => e.message)
+          .join(", ");
+        throw new BadRequestError(errs);
+      }
+
+      const helpRequestId = parseId(
+        req.params.helpRequestId,
+        "Help request id",
+      );
+      const userId = parseId(req.params.userId, "User id");
+      const { id, isAdmin } = res.locals.user;
+      const offers = await Offer.updateStatus(
+        helpRequestId,
+        userId,
+        req.body.status,
+        { id: Number(id), isAdmin: Boolean(isAdmin) },
+      );
+      return res.json({ offers });
     } catch (e) {
       return next(e);
     }

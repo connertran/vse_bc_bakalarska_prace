@@ -18,6 +18,7 @@ function HelpRequestDetailPoster({
   const [isOfferOpen, setIsOfferOpen] = useState(false);
   const [isOfferSent, setIsOfferSent] = useState(hasSentOffer);
 
+  const isOpenForOffers = helpRequest.status === "open";
   const portfolioPath = `/portfolio/${helpRequest.user_id}`;
   const school = [
     helpRequest.poster_university_name,
@@ -67,13 +68,22 @@ function HelpRequestDetailPoster({
           Offer sent
         </button>
       ) : (
-        <button
-          type="button"
-          className="hrd-button"
-          onClick={() => setIsOfferOpen(true)}
-        >
-          Offer help
-        </button>
+        <>
+          <button
+            type="button"
+            className="hrd-button"
+            // disable 'send offer' button if the response deadline has passed
+            disabled={!isOpenForOffers}
+            onClick={() => setIsOfferOpen(true)}
+          >
+            Offer help
+          </button>
+          {!isOpenForOffers && (
+            <p className="hrd-hint">
+              The response deadline has passed, offers are closed.
+            </p>
+          )}
+        </>
       )}
 
       {isOfferOpen && (

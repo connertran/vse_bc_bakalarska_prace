@@ -7,6 +7,7 @@ import {
   NotFoundError,
 } from "../expressError";
 import User, { RANKED_USER_COLUMNS_SQL, RANKED_USERS_ORDER } from "./user";
+import { HELP_REQUEST_STATUS_SQL } from "./helpRequest";
 
 type OfferData = {
   user_id: number;
@@ -21,7 +22,9 @@ class Offer {
     await User.findById(data.user_id);
 
     const requestResult = await db.query(
-      `SELECT user_ID, status FROM help_request WHERE id = $1`,
+      `SELECT hr.user_ID, ${HELP_REQUEST_STATUS_SQL} AS status
+       FROM help_request hr
+       WHERE hr.id = $1`,
       [data.help_request_id],
     );
     const helpRequest = requestResult.rows[0];
@@ -30,7 +33,11 @@ class Offer {
         `No help request with id: ${data.help_request_id}`,
       );
 
-    // only open requests accept offers
+    // only open requests accept offers before the response deadline
+    if (helpRequest.status === "in progress")
+      throw new BadRequestError(
+        "The response deadline has passed, offers are closed",
+      );
     if (helpRequest.status !== "open")
       throw new BadRequestError("This help request is not open");
 
@@ -74,7 +81,7 @@ class Offer {
       `SELECT o.message, o.proposed_price, o.status, o.created_at,
               o.help_request_ID AS help_request_id,
               hr.title AS help_request_title,
-              hr.status AS help_request_status,
+              ${HELP_REQUEST_STATUS_SQL} AS help_request_status,
               hr.deadline AS help_request_deadline,
               c.course_code, c.name AS course_name
        FROM offer o
@@ -86,6 +93,65 @@ class Offer {
       [userId],
     );
     return result.rows;
+  }
+
+  // => if user accpets an offer, all other pending offers are rejected
+  static async updateStatus(
+    helpRequestId: number,
+    userId: number,
+    status: "accepted" | "rejected",
+    requester: { id: number; isAdmin: boolean },
+  ) {
+    const requestResult = await db.query(
+      `SELECT hr.user_ID, ${HELP_REQUEST_STATUS_SQL} AS status
+       FROM help_request hr
+       WHERE hr.id = $1`,
+      [helpRequestId],
+    );
+    const helpRequest = requestResult.rows[0];
+    if (!helpRequest)
+      throw new NotFoundError(`No help request with id: ${helpRequestId}`);
+
+    const isOwner = Number(helpRequest.user_id) === Number(requester.id);
+    if (!isOwner && !requester.isAdmin)
+      throw new ForbiddenError("Only the owner can accept or decline offers");
+
+    // offers can be accepted / declined only after the response deadline
+    if (helpRequest.status === "open")
+      throw new BadRequestError(
+        "You can only accept or decline offers after the response deadline",
+      );
+    if (helpRequest.status !== "in progress")
+      throw new BadRequestError("This help request is not in progress");
+
+    // check if the offer from the user exists
+    const offerResult = await db.query(
+      `SELECT status FROM offer WHERE user_ID = $1 AND help_request_ID = $2`,
+      [userId, helpRequestId],
+    );
+    const offer = offerResult.rows[0];
+    if (!offer) throw new NotFoundError("No offer from this user");
+
+    // can not update an answered offer
+    if (offer.status !== "pending")
+      throw new BadRequestError(`This offer is already ${offer.status}`);
+
+    if (status === "accepted")
+      // the chosen offer => accepted, all other pending offers => rejected
+      await db.query(
+        `UPDATE offer
+         SET status = CASE WHEN user_ID = $1 THEN 'accepted' ELSE 'rejected' END
+         WHERE help_request_ID = $2 AND status = 'pending'`,
+        [userId, helpRequestId],
+      );
+    else
+      await db.query(
+        `UPDATE offer SET status = 'rejected'
+         WHERE user_ID = $1 AND help_request_ID = $2`,
+        [userId, helpRequestId],
+      );
+
+    return Offer.findAllByHelpRequest(helpRequestId, requester);
   }
 
   // find all offers

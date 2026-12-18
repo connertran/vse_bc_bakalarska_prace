@@ -79,7 +79,7 @@ CREATE TABLE help_request
      description VARCHAR(255)  NOT NULL , 
      budget      NUMERIC(10,2) , 
      urgency     VARCHAR(20) , 
-     status      VARCHAR(20)  NOT NULL , 
+     status      VARCHAR(20)  NOT NULL , -- Open, In Progress, Completed, Canceled
      deadline    TIMESTAMP WITH TIME ZONE  NOT NULL , 
      created_at  TIMESTAMP WITH TIME ZONE  NOT NULL , 
      updated_at  TIMESTAMP WITH TIME ZONE  NOT NULL , 

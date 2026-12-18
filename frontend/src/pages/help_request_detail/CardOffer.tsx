@@ -3,7 +3,14 @@ import type { HelpRequestOffer } from "../../API/types";
 import { formatDateTime } from "../create_requests/timeFormatHelpers";
 import "./HelpRequestDetail.css";
 
-function CardOffer({ offer, rank }: { offer: HelpRequestOffer; rank: number }) {
+type CardOfferProps = {
+  offer: HelpRequestOffer;
+  rank: number;
+  onAccept: () => void;
+  onDecline: () => void;
+};
+
+function CardOffer({ offer, rank, onAccept, onDecline }: CardOfferProps) {
   const { user } = offer;
   const portfolioPath = `/portfolio/${user.id}`;
   const school = [user.university_name, user.study_program]
@@ -43,6 +50,20 @@ function CardOffer({ offer, rank }: { offer: HelpRequestOffer; rank: number }) {
 
         <p className="hrd-offer-message">{offer.message}</p>
         <p className="hrd-school">Sent: {formatDateTime(offer.created_at)}</p>
+
+        {/* the user can only accept / decline pending offers */}
+        {offer.status === "pending" ? (
+          <div className="hrd-modal-actions">
+            <button type="button" onClick={onAccept}>
+              Accept
+            </button>
+            <button type="button" onClick={onDecline}>
+              Decline
+            </button>
+          </div>
+        ) : (
+          <p className="hrd-school">Status: {offer.status}</p>
+        )}
       </div>
 
       <p className="hrd-offer-price">{Number(offer.proposed_price)} CZK</p>

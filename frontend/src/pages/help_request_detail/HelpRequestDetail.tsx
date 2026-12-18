@@ -92,6 +92,11 @@ function HelpRequestDetail() {
     helpRequest !== null &&
     Number(currentUserId) === Number(helpRequest.user_id);
 
+  // after accept / decline, update the offers list
+  function handleOffersChange(updatedOffers: HelpRequestOffer[]) {
+    setResponse((prev) => (prev ? { ...prev, offers: updatedOffers } : prev));
+  }
+
   return (
     <main className="hrd-page">
       <LoggedInStatusRedirection />
@@ -142,7 +147,14 @@ function HelpRequestDetail() {
 
               {isOwner ? (
                 // if own onwer show list of ranked helpers
-                <HelpRequestDetailOffers offers={offers} />
+                <HelpRequestDetailOffers
+                  helpRequestId={helpRequest.id}
+                  // after the response deadline -> status "in progress"
+                  canRespond={helpRequest.status === "in progress"}
+                  deadline={helpRequest.deadline}
+                  offers={offers}
+                  onOffersChange={handleOffersChange}
+                />
               ) : (
                 <HelpRequestDetailRelated related={related} />
               )}
