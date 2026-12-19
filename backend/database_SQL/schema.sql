@@ -18,12 +18,34 @@ ALTER TABLE availability_slot
 
 CREATE TABLE chat 
     ( 
-     ID BIGINT GENERATED ALWAYS AS IDENTITY  NOT NULL 
+     ID           BIGINT GENERATED ALWAYS AS IDENTITY  NOT NULL , 
+     status       VARCHAR(20)  NOT NULL DEFAULT 'pending' , -- pending, accepted
+     created_at   TIMESTAMP WITH TIME ZONE  NOT NULL DEFAULT NOW() , 
+     responded_at TIMESTAMP WITH TIME ZONE , -- when the recipient accepted / declined
+     user_ID      BIGINT  NOT NULL , -- initiator: the user who sent the first message
+     user_ID2     BIGINT  NOT NULL   -- recipient: the user who has to accept the chat
     ) 
+;
+
+COMMENT ON COLUMN chat.user_ID IS 'initiator (starts the chat)' 
+;
+
+COMMENT ON COLUMN chat.user_ID2 IS 'recipient (accepts or declines the chat)' 
 ;
 
 ALTER TABLE chat 
     ADD CONSTRAINT chat_PK PRIMARY KEY ( ID ) ;
+
+ALTER TABLE chat 
+    ADD CONSTRAINT chat_status_CK CHECK ( status IN ( 'pending', 'accepted', 'declined' ) ) ;
+
+-- a user can not start a chat with themselves
+ALTER TABLE chat 
+    ADD CONSTRAINT chat_not_self_CK CHECK ( user_ID <> user_ID2 ) ;
+
+-- only one chat per pair of users, no matter who started it
+CREATE UNIQUE INDEX chat_user_pair_UN 
+    ON chat ( LEAST( user_ID, user_ID2 ), GREATEST( user_ID, user_ID2 ) ) ;
 
 CREATE TABLE communicate 
     ( 
@@ -292,6 +314,30 @@ ALTER TABLE availability_slot
     ADD CONSTRAINT availability_slot_user_FK FOREIGN KEY 
     ( 
      user_ID
+    ) 
+    REFERENCES "user" 
+    ( 
+     ID
+    ) 
+    ON DELETE CASCADE 
+;
+
+ALTER TABLE chat 
+    ADD CONSTRAINT chat_user_FK FOREIGN KEY 
+    ( 
+     user_ID
+    ) 
+    REFERENCES "user" 
+    ( 
+     ID
+    ) 
+    ON DELETE CASCADE 
+;
+
+ALTER TABLE chat 
+    ADD CONSTRAINT chat_user_FKv2 FOREIGN KEY 
+    ( 
+     user_ID2
     ) 
     REFERENCES "user" 
     ( 

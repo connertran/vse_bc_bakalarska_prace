@@ -17,6 +17,7 @@ import helpRequestRouter from "./routes/helpRequest";
 import offerRouter from "./routes/offer";
 import reviewRouter from "./routes/review";
 import sessionRouter from "./routes/session";
+import chatRouter from "./routes/chat";
 import userRouter from "./routes/user";
 // using cors to communicate with the front-end
 import cors from "cors";
@@ -41,6 +42,7 @@ app.use("/help-requests", helpRequestRouter);
 app.use("/offers", offerRouter);
 app.use("/reviews", reviewRouter);
 app.use("/sessions", sessionRouter);
+app.use("/chats", chatRouter);
 
 /** Handle 404 errors -- this matches everything */
 app.use(function (req, res, next) {
