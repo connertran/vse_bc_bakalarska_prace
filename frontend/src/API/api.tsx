@@ -19,6 +19,9 @@ import type {
   UserOffer,
   OfferInsertData,
   HelpRequestOffer,
+  Chat,
+  ChatMessage,
+  ChatMessagesPage,
 } from "./types";
 import { getTokenFromLocalStorage } from "../auth/localStorage";
 
@@ -35,7 +38,9 @@ class API {
 
     const headers = { Authorization: `Bearer ${API.token}` };
 
-    const params = data;
+    // only GET requests use the url query (otherwise e.g. the text of a chat
+    // message would be visible in the url and in the server logs)
+    const params = method === "get" ? data : undefined;
 
     try {
       return (await axios({ url, method, data, params, headers })).data;
@@ -228,6 +233,46 @@ class API {
       `offers/users/${userId}/help-requests/${helpRequestId}`,
     );
     return res.offer;
+  }
+
+  // all chats of the logged in user (newest first)
+  static async getChats(): Promise<Chat[]> {
+    let res = await this.request(`chats`);
+    return res.chats;
+  }
+
+  // the newest messages of a chat; "before" = id of the oldest loaded message
+  static async getChatMessages(
+    chatId: number,
+    before?: number,
+    limit = 20,
+  ): Promise<ChatMessagesPage> {
+    return await this.request(`chats/${chatId}/messages`, { limit, before });
+  }
+
+  // send a message (the chat must be accepted)
+  static async sendMessage(
+    chatId: number,
+    content: string,
+  ): Promise<ChatMessage> {
+    let res = await this.request(
+      `messages`,
+      { chat_id: chatId, content },
+      "post",
+    );
+    return res.message;
+  }
+
+  // the recipient accepts a chat request
+  static async acceptChat(chatId: number): Promise<Chat> {
+    let res = await this.request(`chats/${chatId}/accept`, {}, "patch");
+    return res.chat;
+  }
+
+  // the recipient declines a chat request
+  static async declineChat(chatId: number): Promise<Chat> {
+    let res = await this.request(`chats/${chatId}/decline`, {}, "patch");
+    return res.chat;
   }
 }
 export default API;

@@ -9,6 +9,7 @@ import CreateRequests from "./pages/create_requests/CreateRequests";
 import HelpRequests from "./pages/help_requests/HelpRequests";
 import HelpRequestDetail from "./pages/help_request_detail/HelpRequestDetail";
 import MyRequests from "./pages/my_requests/MyRequests";
+import ChatHome from "./pages/chat_system/ChatHome";
 
 function App({ router: RouterComponent = BrowserRouter }) {
   return (
@@ -23,6 +24,8 @@ function App({ router: RouterComponent = BrowserRouter }) {
         <Route path="/help-requests" element={<HelpRequests />} />
         <Route path="/help-requests/:id" element={<HelpRequestDetail />} />
         <Route path="/my-requests" element={<MyRequests />} />
+        <Route path="/chats" element={<ChatHome />} />
+        <Route path="/chats/:chatId" element={<ChatHome />} />
         <Route path="/" element={<Home />} />
       </Routes>
     </RouterComponent>

@@ -68,6 +68,10 @@ function Navbar() {
     navigate("/create-requests");
   }
 
+  function handleChat() {
+    navigate("/chats");
+  }
+
   return (
     <nav className="navbar">
       <div className="navbar-links">
@@ -92,6 +96,10 @@ function Navbar() {
           <>
             <button type="button" onClick={handleCreateRequests}>
               + Create Request
+            </button>
+
+            <button type="button" onClick={handleChat}>
+              Chat
             </button>
 
             <div className="navbar-profile">

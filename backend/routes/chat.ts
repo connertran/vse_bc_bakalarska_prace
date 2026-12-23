@@ -3,15 +3,16 @@
 import { Router } from "express";
 import { BadRequestError } from "../expressError";
 import Chat from "../models/chat";
+import Message from "../models/message";
 import chatSchema from "../schemas/chat/chatData.json";
 import jsonschema, { type ValidationError } from "jsonschema";
 import { ensureLoggedIn } from "../middleware/auth";
-import { parseId } from "./helperFunctions";
+import { parseId, parseQueryInt } from "./helperFunctions";
+
+const DEFAULT_MESSAGE_LIMIT = 20;
+const MAX_MESSAGE_LIMIT = 50;
 
 const router = Router();
-
-// chats are private: every route uses the logged in user from the token,
-// ids sent by the client are never trusted for "who am I"
 
 /** GET /chats
  *    => {chats: [{id, status, created_at, responded_at,
@@ -49,6 +50,36 @@ router.get("/:chatId", ensureLoggedIn, async function (req, res, next) {
     return next(e);
   }
 });
+
+/** GET /chats/:chatId/messages?limit=20&before=981
+ *    => {messages: [{id, content, is_read, sent_at, chat_id, user_id}, ...],
+ *        nextCursor, hasMore}
+ *
+ * dont fetch all messages at once, but fetch them in chunks (avoid slow loading)
+ *
+ * Authorization required: one of the two participants of the chat
+ */
+router.get(
+  "/:chatId/messages",
+  ensureLoggedIn,
+  async function (req, res, next) {
+    try {
+      const chatId = parseId(req.params.chatId, "Chat id");
+      const limit = Math.min(
+        parseQueryInt(req.query.limit, "limit") ?? DEFAULT_MESSAGE_LIMIT,
+        MAX_MESSAGE_LIMIT,
+      );
+      const before = parseQueryInt(req.query.before, "before");
+
+      await Chat.findChatRow(chatId, Number(res.locals.user.id));
+
+      const result = await Message.findByChat(chatId, limit, before);
+      return res.json(result);
+    } catch (e) {
+      return next(e);
+    }
+  },
+);
 
 /** POST /chats
  *    { recipient_id, content }

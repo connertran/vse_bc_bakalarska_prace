@@ -127,6 +127,22 @@ class Chat {
     return Chat.findById(chatId, userId);
   }
 
+  /** Check before a message is sent   */
+  static async ensureCanSendMessage(chatId: number, userId: number) {
+    const chat = await Chat.findChatRow(chatId, userId);
+
+    if (chat.status === "accepted") return;
+    if (chat.status === "declined")
+      throw new ForbiddenError("This conversation request was declined");
+
+    // pending
+    throw new ForbiddenError(
+      Number(chat.user_id) === userId
+        ? "Wait until the other user accepts your request"
+        : "Accept the request first to reply",
+    );
+  }
+
   // if the user is a participant of the chat, return the chat row
   static async findChatRow(chatId: number, userId: number) {
     const result = await db.query(`SELECT * FROM chat WHERE id = $1`, [chatId]);

@@ -189,7 +189,48 @@ type HelpRequestDetail = HelpRequestWithCourse & {
   poster_faculty_name: string | null;
 };
 
+// the other users in a chat
+type ChatUser = {
+  id: number;
+  name: string;
+  profile_pic: string | null;
+};
+
+type ChatStatus = "pending" | "accepted" | "declined";
+
+// GET /chats (initiator = the user who sent the first message)
+type Chat = {
+  id: number;
+  status: ChatStatus;
+  created_at: string;
+  responded_at: string | null;
+  initiator: ChatUser;
+  recipient: ChatUser;
+};
+
+// a message in a chat
+type ChatMessage = {
+  id: number;
+  content: string;
+  is_read: boolean;
+  sent_at: string;
+  chat_id: number;
+  user_id: number; // the sender
+};
+
+// GET /chats/:chatId/messages (dont fetch all messages at once, but in chunks)
+type ChatMessagesPage = {
+  messages: ChatMessage[]; // oldest -> newest
+  nextCursor: number | null; // use as "before" param (see backend function)
+  hasMore: boolean;
+};
+
 export type {
+  Chat,
+  ChatUser,
+  ChatStatus,
+  ChatMessage,
+  ChatMessagesPage,
   Offer,
   UserOffer,
   HelpRequestOffer,

@@ -14,6 +14,19 @@ export function parseSearchText(value: unknown, label: string) {
   return text;
 }
 
+// parses an optional positive integer from the url query (e.g. ?limit=20)
+export function parseQueryInt(value: unknown, label: string) {
+  if (value === undefined) return undefined;
+  if (typeof value !== "string")
+    // e.g. ?limit=20&limit=30 -> [20, 30] -> error
+    throw new BadRequestError(`${label} must be a single number`);
+
+  const number = Number(value);
+  if (!Number.isInteger(number) || number < 1)
+    throw new BadRequestError(`${label} must be a positive integer`);
+  return number;
+}
+
 // parses ID from route param -> must be a positive integer
 export function parseId(value: string | string[] | undefined, label: string) {
   const id = Number(value);
