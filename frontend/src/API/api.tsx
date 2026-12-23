@@ -241,6 +241,16 @@ class API {
     return res.chats;
   }
 
+  // start a chat with a user: creates a pending chat request + the first message
+  static async createChat(recipientId: number, content: string): Promise<Chat> {
+    let res = await this.request(
+      `chats`,
+      { recipient_id: recipientId, content },
+      "post",
+    );
+    return res.chat;
+  }
+
   // the newest messages of a chat; "before" = id of the oldest loaded message
   static async getChatMessages(
     chatId: number,

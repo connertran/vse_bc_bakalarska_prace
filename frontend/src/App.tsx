@@ -26,6 +26,7 @@ function App({ router: RouterComponent = BrowserRouter }) {
         <Route path="/my-requests" element={<MyRequests />} />
         <Route path="/chats" element={<ChatHome />} />
         <Route path="/chats/:chatId" element={<ChatHome />} />
+        <Route path="/chats/with/:userId" element={<ChatHome />} />
         <Route path="/" element={<Home />} />
       </Routes>
     </RouterComponent>

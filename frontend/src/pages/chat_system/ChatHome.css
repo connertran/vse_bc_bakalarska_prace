@@ -170,6 +170,16 @@
   text-align: center;
 }
 
+/* new conversation: info text between the header and the text box */
+.ch-new-info {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  text-align: center;
+}
+
 /* scrollable area with the messages */
 .ch-messages {
   display: flex;

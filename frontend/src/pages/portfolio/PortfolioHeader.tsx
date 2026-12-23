@@ -1,3 +1,4 @@
+import { useNavigate } from "react-router";
 import type {
   CompletedSessions,
   UserProfile,
@@ -18,12 +19,13 @@ function PortfolioHeader({
   completed,
   isOwnProfile,
 }: PortfolioHeaderProps) {
+  const navigate = useNavigate();
   const facultyNames = user.faculties.map((faculty) => faculty.name).join(", ");
 
   const isVerified = user.email_verified && user.alt_email_verified;
 
   function handleOpenChat() {
-    console.log("Open chat with user", user.id);
+    navigate(`/chats/with/${user.id}`);
   }
 
   function handleEditProfile() {

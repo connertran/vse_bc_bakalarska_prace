@@ -1,18 +1,22 @@
 import { useEffect, useState } from "react";
-import { useParams } from "react-router";
+import { Navigate, useNavigate, useParams } from "react-router";
 import API from "../../API/api";
 import type { Chat } from "../../API/types";
 import getCurrentUserId from "../../auth/getCurrentUserId";
 import LoggedInStatusRedirection from "../../auth/LoggedInStatusRedirection";
 import ChatHomeCard from "./ChatHomeCard";
+import ChatNewConversation from "./ChatNewConversation";
 import ChatPlaceholder from "./ChatPlaceholder";
 import ChatWindow from "./ChatWindow";
 import "./ChatHome.css";
 
 function ChatHome() {
-  const userId = API.token ? getCurrentUserId() : null;
-  const { chatId } = useParams();
+  const navigate = useNavigate();
+  const tokenUserId = API.token ? getCurrentUserId() : null;
+  const userId = tokenUserId ? Number(tokenUserId) : null;
+  const { chatId, userId: otherUserParam } = useParams();
   const selectedChatId = chatId ? Number(chatId) : null;
+  const otherUserId = otherUserParam ? Number(otherUserParam) : null;
 
   const [chats, setChats] = useState<Chat[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -47,15 +51,58 @@ function ChatHome() {
     );
   }
 
-  const selectedChat = chats.find((chat) => chat.id === selectedChatId);
+  // the first message was sent => show the new chat (newest on top)
+  function handleChatCreated(newChat: Chat) {
+    setChats((current) => [newChat, ...current]);
+    navigate(`/chats/${newChat.id}`, { replace: true });
+  }
 
-  // text on the right side when there is no conversation to show
-  let placeholderText = "No chats selected";
-  if (selectedChatId && isLoading) placeholderText = "Loading...";
-  else if (selectedChatId) placeholderText = "This chat does not exist.";
+  // a user can not chat with himself
+  if (otherUserId !== null && otherUserId === userId)
+    return <Navigate to="/chats" replace />;
+
+  // /chats/with/:userId -> I must be one of the two users in the chat
+  const chatWithUser = chats.find(
+    (chat) =>
+      chat.initiator.id === otherUserId || chat.recipient.id === otherUserId,
+  );
+  if (otherUserId !== null && chatWithUser)
+    return <Navigate to={`/chats/${chatWithUser.id}`} replace />;
+
+  const selectedChat = chats.find((chat) => chat.id === selectedChatId);
+  const isConversationOpen = selectedChatId !== null || otherUserId !== null;
+
+  // right side - the chat window / conversation
+  let conversation;
+  if (userId && selectedChat)
+    conversation = (
+      // key => every chat starts with fresh messages
+      <ChatWindow
+        key={selectedChat.id}
+        chat={selectedChat}
+        currentUserId={userId}
+        onChatUpdated={handleChatUpdated}
+      />
+    );
+  else if (userId && otherUserId !== null && !isLoading && !error)
+    // no chat with this user yet => the first message starts it
+    conversation = (
+      <ChatNewConversation
+        key={otherUserId}
+        otherUserId={otherUserId}
+        onChatCreated={handleChatCreated}
+      />
+    );
+  else if (isConversationOpen && isLoading)
+    conversation = <ChatPlaceholder text="Loading..." />;
+  else if (selectedChatId !== null)
+    conversation = <ChatPlaceholder text="This chat does not exist." />;
+  else conversation = <ChatPlaceholder text="No chats selected" />;
 
   return (
-    <main className={`ch-layout${selectedChatId ? " has-selected-chat" : ""}`}>
+    <main
+      className={`ch-layout${isConversationOpen ? " has-selected-chat" : ""}`}
+    >
       <LoggedInStatusRedirection />
 
       <aside className="ch-sidebar">
@@ -78,19 +125,7 @@ function ChatHome() {
         )}
       </aside>
 
-      <section className="ch-conversation">
-        {userId && selectedChat ? (
-          // key => every chat starts with fresh messages
-          <ChatWindow
-            key={selectedChat.id}
-            chat={selectedChat}
-            currentUserId={userId}
-            onChatUpdated={handleChatUpdated}
-          />
-        ) : (
-          <ChatPlaceholder text={placeholderText} />
-        )}
-      </section>
+      <section className="ch-conversation">{conversation}</section>
     </main>
   );
 }
